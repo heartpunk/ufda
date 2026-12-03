@@ -26,21 +26,6 @@ jobs:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
-      - name: Configure read-only access to UTEM
-        env:
-          UTEM_DEPLOY_KEY: ${{ secrets.UTEM_DEPLOY_KEY }}
-        run: |
-          if [[ -z "$UTEM_DEPLOY_KEY" ]]; then
-            echo '::error::UTEM_DEPLOY_KEY is required while UTEM is private.'
-            exit 1
-          fi
-          umask 077
-          mkdir -p "$RUNNER_TEMP/utem-ssh"
-          printf '%s\n' "$UTEM_DEPLOY_KEY" > "$RUNNER_TEMP/utem-ssh/id_ed25519"
-          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \
-            > "$RUNNER_TEMP/utem-ssh/known_hosts"
-          printf 'GIT_SSH_COMMAND=ssh -F /dev/null -i "%s" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="%s"\n' \
-            "$RUNNER_TEMP/utem-ssh/id_ed25519" "$RUNNER_TEMP/utem-ssh/known_hosts" >> "$GITHUB_ENV"
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
           name: ufda
@@ -52,12 +37,12 @@ jobs:
           for shell in default ixyk wruh ayxg utem; do
             nix develop ".#$shell" --no-write-lock-file --command true
           done
-      - name: Remove temporary UTEM credentials
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/utem-ssh"
 
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'heartpunk/ufda' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -69,40 +54,31 @@ jobs:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
-      - name: Configure read-only access to UTEM
-        env:
-          UTEM_DEPLOY_KEY: ${{ secrets.UTEM_DEPLOY_KEY }}
-        run: |
-          if [[ -z "$UTEM_DEPLOY_KEY" ]]; then
-            echo '::error::UTEM_DEPLOY_KEY is required while UTEM is private.'
-            exit 1
-          fi
-          umask 077
-          mkdir -p "$RUNNER_TEMP/utem-ssh"
-          printf '%s\n' "$UTEM_DEPLOY_KEY" > "$RUNNER_TEMP/utem-ssh/id_ed25519"
-          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \
-            > "$RUNNER_TEMP/utem-ssh/known_hosts"
-          printf 'GIT_SSH_COMMAND=ssh -F /dev/null -i "%s" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="%s"\n' \
-            "$RUNNER_TEMP/utem-ssh/id_ed25519" "$RUNNER_TEMP/utem-ssh/known_hosts" >> "$GITHUB_ENV"
-      - name: Require Cachix write token
-        env:
-          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        run: |
-          if [[ -z "$CACHIX_AUTH_TOKEN" ]]; then
-            echo '::error::CACHIX_AUTH_TOKEN is required to publish the UFDA cache.'
-            exit 1
-          fi
       - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
           name: ufda
           extraPullNames: ifrl,ayxg,wruh,ixyk,utem
-          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+      - name: Configure the fleet cache
+        if: vars.ATTIC_CI_ENABLED == 'true'
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
+          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
+          public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - name: Build the UFDA and component development shells
         run: |
           set -euo pipefail
+          roots="$RUNNER_TEMP/fleet-roots"
+          mkdir -p "$roots"
           for shell in default ixyk wruh ayxg utem; do
-            nix develop ".#$shell" --no-write-lock-file --command true
+            nix develop ".#$shell" --profile "$roots/$shell" --no-write-lock-file --command true
           done
-      - name: Remove temporary UTEM credentials
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/utem-ssh"
+      - name: Publish the tested shell closures
+        if: vars.ATTIC_CI_ENABLED == 'true'
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          roots-directory: ${{ runner.temp }}/fleet-roots
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
+          cachix-name: ufda
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
