@@ -11,5 +11,6 @@ exec "$root/dev" equanimity shell --command \
     cd "$root/ufda"
     # Register the shared IFRL interpreter for IXYK, not a second Python.
     export IXYK_NIX_PYTHON_RUNTIME="${IFRL_ANGR_ENVIRONMENT:?missing shared IFRL runtime}"
+    export AYXG_NIX_LIBSTDCXX_ROOT="${GHOT_NIX_LIBSTDCXX_ROOT:?missing shared C++ runtime}"
     exec bazel "$command" --lockfile_mode=off "$@"
   ' bash "$root" "$command" "$@"
