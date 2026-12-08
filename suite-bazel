@@ -9,5 +9,7 @@ exec "$root/dev" equanimity shell --command \
   "$root/dev" wruh shell --command bash -c '
     root=$1; command=$2; shift 2
     cd "$root/ufda"
+    # Register the shared IFRL interpreter for IXYK, not a second Python.
+    export IXYK_NIX_PYTHON_RUNTIME="${IFRL_ANGR_ENVIRONMENT:?missing shared IFRL runtime}"
     exec bazel "$command" --lockfile_mode=off "$@"
   ' bash "$root" "$command" "$@"
