@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Materialize a new UFDA workspace without touching existing checkouts.
+set -euo pipefail
+
+if [[ $# != 1 || $1 == --help || $1 == -h ]]; then
+  printf 'Usage: %s NEW_DIRECTORY\n' "${0##*/}" >&2
+  [[ $# == 1 && ( $1 == --help || $1 == -h ) ]] && exit 0
+  exit 2
+fi
+
+ufda=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+rev=$(git -C "$ufda" rev-parse --verify HEAD)
+remote_base=${UFDA_WORKSPACE_REMOTE_BASE:-git@github.com:heartpunk}
+git -C "$ufda" diff --quiet HEAD -- MODULE.bazel BUILD.bazel suite-bazel scripts || {
+  echo 'Commit the UFDA graph and template edits before instantiating them.' >&2
+  exit 2
+}
+
+# An exclusive mkdir refuses existing paths, including empty directories.
+mkdir -- "$1"
+dest=$(cd -- "$1" && pwd -P)
+trap 'printf "Workspace incomplete (left for inspection): %s\n" "$dest" >&2' ERR
+
+git clone --no-local --no-checkout -- "$ufda" "$dest/ufda"
+git -C "$dest/ufda" switch -C workspace/ufda "$rev"
+git -C "$dest/ufda" remote set-url origin "$remote_base/ufda.git"
+template=$dest/ufda/scripts
+
+printf '# repo HEAD tree\n' > "$dest/STARTING-PINS"
+while read -r repo base expected extra; do
+  [[ -z $repo || $repo == \#* ]] && continue
+  case $repo in ifrl|ayxg|equanimity|wruh|ixyk|utem) ;; *) echo "Unknown workspace member: $repo" >&2; exit 2;; esac
+  [[ $base =~ ^[0-9a-f]{40}$ && $expected =~ ^[0-9a-f]{40}$ && -z $extra ]] || {
+    echo "Invalid workspace pin for $repo" >&2
+    exit 2
+  }
+  checkout=$dest/$repo
+  git clone --no-checkout -- "$remote_base/$repo.git" "$checkout"
+  if ! git -C "$checkout" cat-file -e "$base^{commit}" 2>/dev/null; then
+    git -C "$checkout" fetch --no-tags origin "$base"
+  fi
+  git -C "$checkout" switch -C "workspace/$repo" "$base"
+  patch=$template/workspace-patches/$repo.patch
+  if [[ -f $patch ]]; then
+    git -C "$checkout" apply --index --whitespace=nowarn "$patch"
+    # Fixed identity and base timestamp make the overlay revision reproducible,
+    # not just its tree. Nix gets the same committed flake input on each run.
+    date=$(git -C "$checkout" show -s --format=%cI "$base")
+    tree=$(git -C "$checkout" write-tree)
+    overlay=$(
+      GIT_AUTHOR_NAME='UFDA Workspace' GIT_AUTHOR_EMAIL='workspace@ufda.invalid' GIT_AUTHOR_DATE="$date" \
+      GIT_COMMITTER_NAME='UFDA Workspace' GIT_COMMITTER_EMAIL='workspace@ufda.invalid' GIT_COMMITTER_DATE="$date" \
+        git -C "$checkout" -c commit.gpgsign=false commit-tree "$tree" -p "$base" \
+          -m "Apply UFDA workspace overlay for $repo"
+    )
+    git -C "$checkout" update-ref HEAD "$overlay" "$base"
+  fi
+  tree=$(git -C "$checkout" rev-parse 'HEAD^{tree}')
+  [[ $tree == "$expected" ]] || { echo "Unexpected source tree for $repo: $tree" >&2; exit 1; }
+  printf '%s %s %s\n' "$repo" "$(git -C "$checkout" rev-parse HEAD)" "$tree" >> "$dest/STARTING-PINS"
+done < "$template/workspace-pins.tsv"
+printf 'ufda %s %s\n' "$rev" "$(git -C "$dest/ufda" rev-parse 'HEAD^{tree}')" >> "$dest/STARTING-PINS"
+
+printf 'Workspace ready: %s\nRun: cd %q && ./suite-bazel query %q\n' "$dest" "$dest/ufda" '//:suite'

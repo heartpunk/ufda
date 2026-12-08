@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Local-only workspace; the sibling Git repositories keep their upstream locks.
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+usage() {
+  cat >&2 <<'USAGE'
+Usage: ./dev REPO pins|metadata|shell|bazel|bb|lake [args...]
+Repos: ifrl ayxg equanimity wruh utem ixyk ufda
+shell: use --command PROGRAM ... to run an existing repo tool
+bazel: pass a Bazel subcommand, e.g. mod graph or test //tests:python_tests
+bb: AYXG/IFRL CI-style BuildBuddy test, with BUILDBUDDY_AUTH_RC or BUILDBUDDY_API_KEY
+Set UFDA_EQ_SHELL=stock to use Equanimity's stock runtime for Bazel.
+USAGE
+  exit 2
+}
+(($# >= 2)) || usage
+repo=$1; mode=$2; shift 2
+case $repo in ifrl|ayxg|equanimity|wruh|utem|ixyk|ufda) ;; *) usage;; esac
+cd "$root/$repo"
+args=(--no-write-lock-file)
+ov() { args+=(--override-input "$1" "git+file://$root/$2"); }
+case $repo in
+  ayxg|ixyk) ov ifrl ifrl;;
+  equanimity|utem|wruh)
+    ov ifrl ifrl
+    ov ayxg ayxg
+    ov ayxg/ifrl ifrl
+    [[ $repo != wruh ]] || ov equanimity equanimity
+    ;;
+  ufda)
+    for dep in ixyk ayxg wruh utem; do
+      ov "$dep" "$dep"
+      ov "$dep/ifrl" ifrl
+    done
+    ov wruh/equanimity equanimity
+    for dep in wruh utem; do
+      ov "$dep/ayxg" ayxg
+      ov "$dep/ayxg/ifrl" ifrl
+    done
+    ;;
+esac
+case $mode in
+  pins)
+    for dep in ifrl ayxg equanimity wruh utem ixyk ufda; do
+      printf '%-12s %s\n' "$dep" "$(git -C "$root/$dep" rev-parse HEAD)"
+      git -C "$root/$dep" status --short
+    done ;;
+  metadata) exec nix flake metadata --json "${args[@]}" "$@" . ;;
+  shell) exec nix develop "${args[@]}" . "$@" ;;
+  bazel|bb)
+    [[ -f MODULE.bazel && $# -ge 1 ]] || usage
+    if [[ $mode == bazel ]]; then sub=$1; shift; fi
+    bazelargs=(--lockfile_mode=off)
+    case $repo in
+      ayxg|equanimity|wruh|ixyk) bazelargs+=(--override_module="ifrl=$root/ifrl");;
+    esac
+    [[ $repo != wruh ]] || bazelargs+=(--override_module="ayxg=$root/ayxg")
+    installable=.
+    [[ $repo != equanimity ]] || installable=".#${UFDA_EQ_SHELL:-angr-bazel}"
+    if [[ $mode == bb ]]; then
+      # Use the same profile, worker digest and auth mechanism as existing CI.
+      case $repo in
+        ayxg) bazelargs+=(--build_python_zip=false);;
+        ifrl) ;;
+        *) echo 'Use the component’s own remote worker configuration for this repo.' >&2; exit 2;;
+      esac
+      if [[ -z ${BUILDBUDDY_AUTH_RC:-} && -z ${BUILDBUDDY_API_KEY:-} ]]; then
+        echo 'Set BUILDBUDDY_AUTH_RC or BUILDBUDDY_API_KEY; refusing silent local fallback.' >&2
+        exit 2
+      fi
+      exec nix develop "${args[@]}" "$installable" --command bash "$root/ifrl/ci/bazel-lean.sh" "${bazelargs[@]}" "$@"
+    fi
+    exec nix develop "${args[@]}" "$installable" --command bazel "$sub" "${bazelargs[@]}" "$@"
+    ;;
+  lake)
+    case $repo in
+      wruh|utem)
+        # Lake path-entry schema mirrors each repo's existing manifest.
+        override="$root/.lake-$repo-overrides.json"
+        jq --arg root "$root" --arg repo "$repo" '
+          {version, packages: [.packages[] | select(.name == "ayxg" or ($repo == "utem" and .name == "wruh")) |
+            {name, inherited, configFile, manifestFile, type: "path", dir: ($root + "/" + .name)}]}
+        ' lake-manifest.json > "$override"
+        exec nix develop "${args[@]}" . --command lake --packages "$override" "$@"
+        ;;
+      *) exec nix develop "${args[@]}" . --command lake "$@" ;;
+    esac
+    ;;
+  *) usage ;;
+esac

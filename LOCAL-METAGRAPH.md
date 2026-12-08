@@ -1,48 +1,59 @@
-# UFDA local metagraph
+# UFDA sibling workspace
 
-This draft is in the fresh sibling checkouts on Abraxas. From `ufda/`:
+To create an isolated workspace from a committed UFDA checkout:
 
-    ./suite-bazel query 'somepath(//:semantics, @wruh//Wruh:FreshExtraction)'
-    ./suite-bazel query 'somepath(@wruh//extractor:fresh_extract, @ayxg//:z3_sources)'
-    ./suite-bazel build --nobuild //:suite
+```sh
+./scripts/new-workspace ~/workspaces/ufda-next
+cd ~/workspaces/ufda-next/ufda
+./suite-bazel query 'somepath(@utem//:FirstFutamura, @ayxg//Ayxg/LTS/QfAbv:SymbolicStep)'
+./suite-bazel build --nobuild //:suite
+```
 
-The launcher provides the Nix tools and uses Bazel only once, with UFDA as the
-workspace root. UFDA's module chooses the sibling revisions; the one IFRL
-checkout supplies the shared dependency rules. IXYK, AYXG, Equanimity, WRUH,
-and UTEM still own their own rules and sources. This suite target composes
-selected native Bazel targets; it is not every per-repo CI check. The local
-Python toolchain uses IFRL's stock runtime for this draft.
+The destination must not exist. Git and Bash are needed to create it; its builds
+use the existing Linux/Nix toolchains. By default, dependency checkouts use the
+heartpunk GitHub repositories over SSH. Set `UFDA_WORKSPACE_REMOTE_BASE` to a
+different Git URL prefix if needed, e.g. `https://github.com/heartpunk` for HTTPS.
+A failed creation leaves its partial directory for inspection, without touching
+existing checkouts. The UFDA clone uses the invoking checkout's committed HEAD.
 
-UTEM's existing source-owned rules give the Lean path UTEM → WRUH → AYXG.
-The extraction target has a separate Python path WRUH → Equanimity → AYXG.
-Neither is a subprocess invocation of a sibling build.
+`scripts/workspace-pins.tsv` pins upstream base commits and expected Git trees.
+The small, reviewable patches alongside it reproduce not-yet-upstreamed
+changes; each is committed locally with a deterministic revision. WRUH starts
+at the pinned sparse-CAR stack and its overlay reproduces the checked tree
+after rebasing on main; the template does not recreate that stack's individual
+rebased commit IDs. This lets the UFDA PR instantiate without pushing any
+other repo. `STARTING-PINS` records the resulting commits and trees. There are
+no pushes, CI changes, or lockfile writes during instantiation.
 
-Cache preflight: the same standalone AYXG SymbolicStep Lean action had
-identical action keys in the CI-shaped reference and standalone draft.
-From UFDA, its arguments refer to `external/ayxg+` source and output paths
-and the action key differs. Matching the worker image or the IFRL pin
-doesn't make that action hit the old cache. No BuildBuddy build was executed.
+## One graph
 
-## Independent AYXG cache preflight
+UFDA's root `MODULE.bazel` uses `local_path_override` to resolve the sibling
+checkouts, and `BUILD.bazel` composes source-owned targets into `//:suite` and
+`//:semantics`. IFRL owns the shared dependencies and Python toolchain.
+The launcher enters the component Nix environments but invokes Bazel only
+once, from UFDA; the suite does not shell out to other Bazel builds. The suite
+targets are build roots, not a replacement for every per-repo CI test.
+Nix flake inputs are redirected to those same sibling Git checkouts by
+`scripts/workspace-dev`; commit changes locally before expecting a Nix flake
+input to pick them up.
 
-`ayxg/tools/ci-bazel-root FRESH_ROOT IFRL_CHECKOUT` creates a tiny Bzlmod
-root that loads AYXG as `@ayxg`; it has no UFDA dependency. Invoke Bazel in
-that directory from the AYXG Nix shell, with a JDK and
-`IXYK_NIX_PYTHON_RUNTIME=$IFRL_ANGR_ENVIRONMENT` (the environment input
-to IFRL's shared Nix Python toolchain rule). Both roots explicitly choose
-that toolchain and Python 3.12. Without it UFDA picked Python 3.14.
+## Cache and current status
 
-Compare `aquery --output=jsonproto 'deps(@ayxg//...)'` using the same
-Bazel version, repo environment, Python ZIP setting, execution strategy,
-and worker-image property. The helper is
-`scripts/compare-action-graphs.py CI_JSON UFDA_JSON`. It compares declared
-paths and action descriptors, not remote execution digests.
+To use BuildBuddy remote caching with execution on the local Linux machine:
 
-On Abraxas: both graphs have 4,665 actions. 4,613 descriptors matched,
-including all 2,166 LeanModule, 82 PyCompile, and 11 PythonZipper actions.
-The 52 differences were SourceSymlinkManifest and SymlinkTree actions;
-there were no actions confined to either graph. Results and raw graphs
-are in the scratch directory named by `../.checks/latest-ayxg-wrapper`
-(`comparison-compact.txt`, `ci-compact.json`, and `ufda-compact.json`).
-This does not establish a BuildBuddy hit rate, test-cache parity, or
-cross-root parity for the other suite components. No CI files changed.
+```sh
+BUILDBUDDY_AUTH_RC="$HOME/.config/bazel/fleet-buildbuddy.bazelrc" \
+  ./suite-bazel --buildbuddy build --keep_going //:suite
+```
+
+The launcher uses the sibling IFRL profile and its pinned worker platform
+property. Attic is separate and supplies Nix artifacts. The Abraxas prototype
+reused old IFRL-managed dependencies and both newly warmed AYXG compile
+actions in a full graph run. Existing standalone compile keys can change when
+a repo becomes external. The independent AYXG wrapper in its workspace overlay
+can align its future cache keys with UFDA without depending on UFDA; this PR
+does not change hosted CI.
+
+Graph analysis is the smoke check; a full build of the pinned prototype stops
+at `Wruh.FreshExtraction` because Lean cannot resolve `FloatLib`. This template
+does not include a separate fix for that.

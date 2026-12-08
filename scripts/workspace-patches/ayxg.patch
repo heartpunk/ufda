@@ -1,0 +1,58 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+index 509c759e0249db487efaa79376a30a24b27c3f7b..7d00829e9aa4a35f636528ac2300078b3e679e08 100644
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -44,6 +44,14 @@ py_library(
+     ],
+ )
+ 
++# Source-level overlay for consumers that already provide their own Z3 runtime.
++py_library(
++    name = "z3_sources",
++    srcs = ["python/ayxg/fp_z3.py", "python/ayxg/z3.py"],
++    imports = ["python"],
++    deps = [":ayxg"],
++)
++
+ py_test(
+     name = "z3_test",
+     srcs = ["tests/unit/test_z3.py"],
+diff --git a/tools/ci-bazel-root b/tools/ci-bazel-root
+new file mode 100755
+index 0000000000000000000000000000000000000000..d009260a8f6ef500ccbad453a4206f833f9ab053
+--- /dev/null
++++ b/tools/ci-bazel-root
+@@ -0,0 +1,33 @@
++#!/usr/bin/env bash
++# Make AYXG a named external module without checking out or resolving UFDA.
++set -euo pipefail
++if (($# < 2)); then
++  echo 'Usage: ci-bazel-root FRESH_ROOT IFRL_CHECKOUT' >&2
++  exit 2
++fi
++src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
++dest=$1
++ifrl=$(cd -- "$2" && pwd -P)
++[[ -f "$ifrl/MODULE.bazel" && -f "$ifrl/.bazelversion" ]]
++mkdir -- "$dest"   # Fail rather than use someone else's existing workspace.
++ln -s -- "$src" "$dest/ayxg"
++ln -s -- "$ifrl" "$dest/ifrl"
++cp -- "$ifrl/.bazelversion" "$dest/.bazelversion"
++cat > "$dest/MODULE.bazel" <<'MODULE'
++module(name = "ayxg_ci", version = "0.1.0")
++bazel_dep(name = "ayxg", version = "0.1.0")
++bazel_dep(name = "ifrl", version = "0.1.0")
++bazel_dep(name = "rules_python", version = "2.5.1")
++local_path_override(module_name = "ayxg", path = "ayxg")
++local_path_override(module_name = "ifrl", path = "ifrl")
++
++# Resolve Python through IFRL at the root, ahead of transitive defaults.
++python = use_extension("@rules_python//python/extensions:python.bzl", "python")
++python.defaults(python_version = "3.12")
++python.toolchain(python_version = "3.12")
++
++shared_python = use_extension("@ifrl//bazel/ixyk/tools:nix_python.bzl", "nix_python")
++use_repo(shared_python, "nix_python_toolchains")
++register_toolchains("@nix_python_toolchains//:all")
++MODULE
++printf 'filegroup(name = "ci_root")\n' > "$dest/BUILD.bazel"

@@ -1,0 +1,58 @@
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 1c9ea20177e4a8488405780f0c4254a60320df9c..9385c577e3a044c05ffaed0e78731bc78f0c771a 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -2,6 +2,8 @@ module(name = "equanimity", version = "0.1.0")
+ 
+ bazel_dep(name = "rules_python", version = "2.5.1")
+ bazel_dep(name = "ifrl", version = "0.1.0")
++bazel_dep(name = "ayxg", version = "0.1.0")
++local_path_override(module_name = "ayxg", path = "../ayxg")
+ git_override(
+     module_name = "ifrl",
+     commit = "6bf398e37aa0c082fe7a981fe1a1419564ef4c15",
+diff --git a/equanimity/BUILD.bazel b/equanimity/BUILD.bazel
+index 3c99b21f0949c8b4632837abf76c66d38ba32254..4efb948249cc8f9f5fc80966d2372a2f741ef391 100644
+--- a/equanimity/BUILD.bazel
++++ b/equanimity/BUILD.bazel
+@@ -8,7 +8,14 @@ filegroup(
+ 
+ py_library(
+     name = "equanimity",
++    deps = [":backend_sources", "@equanimity_runtime//:extras"],
++    visibility = ["//visibility:public"],
++)
++
++# Consumers supply the runtime for these same Python sources.
++py_library(
++    name = "backend_sources",
+     srcs = [":python_sources"],
+-    deps = ["@equanimity_runtime//:extras"],
++    deps = ["@ayxg//:z3_sources"],
+     visibility = ["//visibility:public"],
+ )
+diff --git a/flake.nix b/flake.nix
+index 14e5ed92a1efd6835b892f2e79b6ef2926cc7f64..cb2fef7907c20786678ab79bf1333ec762116fda 100644
+--- a/flake.nix
++++ b/flake.nix
+@@ -25,6 +25,7 @@
+         shell = python: mode: extra: pkgs.mkShell ({
+           packages = [ python pkgs.jdk21_headless pkgs.bazel_9 pkgs.ruff ];
+           EQUANIMITY_ANGR_MODE = mode;
++          EQUANIMITY_BAZEL_EXTRAS = pkgs.python312.pkgs.makePythonPath [ aspectlib ];
+           PYTHONPATH = "${pkgs.python312.pkgs.makePythonPath [ aspectlib ]}:${ayxg}/python";
+           EQUANIMITY_PYTHON = "${python}/bin/python3.12";
+           EQUANIMITY_AYXG = "${ayxg}/python";
+diff --git a/runtime.bzl b/runtime.bzl
+index a21c4545ab86fea68a8285f284e84dae306758f7..a39e84eb698dbd61ada97ac0d6c5e32124d8e4cd 100644
+--- a/runtime.bzl
++++ b/runtime.bzl
+@@ -10,7 +10,7 @@ def _runtime(ctx):
+     deps = [str(ctx.attr.bazel_angr)] if mode == "bazel" else []
+     ctx.symlink(ctx.getenv("EQUANIMITY_MYPY"), "mypy")
+     imports = []
+-    for index, path in enumerate(ctx.getenv("PYTHONPATH", "").split(":")):
++    for index, path in enumerate(ctx.getenv("EQUANIMITY_BAZEL_EXTRAS", "").split(":")):
+         if not path.startswith("/nix/store/"):
+             fail("Expected flake-provided dependency paths in PYTHONPATH")
+         directory = "site{}".format(index)

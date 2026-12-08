@@ -1,16 +1,38 @@
 #!/usr/bin/env bash
-# Compose the existing component Nix environments; execute Bazel only at UFDA.
+# Compose the component Nix environments; invoke Bazel once, at the UFDA root.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 root=$(dirname "$here")
-(($# > 0)) || { echo 'Usage: ./suite-bazel COMMAND [ARGS...]' >&2; exit 2; }
+remote=false
+if [[ ${1:-} == --buildbuddy ]]; then
+  remote=true
+  shift
+fi
+(($# > 0)) || { echo 'Usage: ./suite-bazel [--buildbuddy] COMMAND [ARGS...]' >&2; exit 2; }
 command=$1; shift
-exec "$root/dev" equanimity shell --command \
-  "$root/dev" wruh shell --command bash -c '
-    root=$1; command=$2; shift 2
+if [[ $remote == true ]]; then
+  [[ $command == build || $command == test ]] || { echo '--buildbuddy supports build and test.' >&2; exit 2; }
+  : "${BUILDBUDDY_AUTH_RC:?Set BUILDBUDDY_AUTH_RC to the existing BuildBuddy auth rc}"
+  BUILDBUDDY_AUTH_RC=$(realpath -- "$BUILDBUDDY_AUTH_RC")
+  [[ -r $BUILDBUDDY_AUTH_RC ]] || { echo 'Cannot read BUILDBUDDY_AUTH_RC.' >&2; exit 2; }
+  export BUILDBUDDY_AUTH_RC
+fi
+exec "$here/scripts/workspace-dev" equanimity shell --command \
+  "$here/scripts/workspace-dev" wruh shell --command bash -c '
+    root=$1; command=$2; remote=$3; shift 3
     cd "$root/ufda"
-    # Register the shared IFRL interpreter for IXYK, not a second Python.
     export IXYK_NIX_PYTHON_RUNTIME="${IFRL_ANGR_ENVIRONMENT:?missing shared IFRL runtime}"
     export AYXG_NIX_LIBSTDCXX_ROOT="${GHOT_NIX_LIBSTDCXX_ROOT:?missing shared C++ runtime}"
+    if [[ $remote == true ]]; then
+      # The existing IFRL CI runner pins the cache-side platform identity.
+      image=$(sed -n "s/.*--remote_default_exec_properties=container-image=\([^ ]*\).*/\1/p" "$root/ifrl/ci/bazel-lean.sh")
+      [[ $image == docker://*@sha256:* && $image != *$'"'"'\n'"'"'* ]] ||
+        { echo "Cannot determine the IFRL BuildBuddy worker image." >&2; exit 2; }
+      exec bazel --nosystem_rc --nohome_rc --noworkspace_rc \
+        --bazelrc="$root/ifrl/bazel/buildbuddy.bazelrc" --bazelrc="$BUILDBUDDY_AUTH_RC" \
+        "$command" --lockfile_mode=off --config=buildbuddy --remote_executor= \
+        --spawn_strategy=sandboxed,local --jobs=12 \
+        --remote_default_exec_properties="container-image=$image" "$@"
+    fi
     exec bazel "$command" --lockfile_mode=off "$@"
-  ' bash "$root" "$command" "$@"
+  ' bash "$root" "$command" "$remote" "$@"

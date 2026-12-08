@@ -1,0 +1,328 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+new file mode 100644
+index 0000000000000000000000000000000000000000..d2955ff42a99635f3dd33074d412fc08c5368f79
+--- /dev/null
++++ b/BUILD.bazel
+@@ -0,0 +1,93 @@
++# Module graph from RewindVM run 03f9e21a483fa8da.
++
++load("@ifrl//bazel/lean:defs.bzl", "lean_module")
++load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
++
++lean_module(
++    name = "FirstFutamura",
++    package_name = "utemReborn",
++    src = "FirstFutamura.lean",
++    external = True,
++    module_name = "FirstFutamura",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//:FutamuraCore",
++        "@wruh//Wruh:FreshExtraction",
++    ],
++)
++
++lean_module(
++    name = "FutamuraCore",
++    package_name = "utemReborn",
++    src = "FutamuraCore.lean",
++    module_name = "FutamuraCore",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "@ayxg//Ayxg:LTS",
++    ],
++)
++
++lean_module(
++    name = "Reference",
++    package_name = "utemReborn",
++    src = "Reference.lean",
++    external = True,
++    module_name = "Reference",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Projector",
++    ],
++)
++
++lean_module(
++    name = "UtemReborn",
++    package_name = "utemReborn",
++    src = "UtemReborn.lean",
++    external = True,
++    module_name = "UtemReborn",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//:Reference",
++    ],
++)
++
++_PROJECTOR_ROOTS = [
++    "UtemReborn",
++    "FutamuraCore",
++    "FirstFutamura",
++    "Reference",
++]
++
++lean_check_test(
++    name = "shake_test",
++    src = "@ifrl//bazel/lean:LeanChecks.lean",
++    check_args = ["shake"] + _PROJECTOR_ROOTS,
++    deps = [":" + root for root in _PROJECTOR_ROOTS],
++)
++
++lean_check_test(
++    name = "lean_lint_test",
++    src = "@ifrl//bazel/lean:LeanChecks.lean",
++    check_args = ["lint"] + _PROJECTOR_ROOTS,
++    deps = [":" + root for root in _PROJECTOR_ROOTS],
++)
+diff --git a/MODULE.bazel b/MODULE.bazel
+new file mode 100644
+index 0000000000000000000000000000000000000000..a607a49d5396c1c0358d00f978b17fc0f82ca0c6
+--- /dev/null
++++ b/MODULE.bazel
+@@ -0,0 +1,26 @@
++module(
++    name = "utem",
++    version = "0.1.0",
++)
++
++bazel_dep(name = "ayxg", version = "0.1.0")
++bazel_dep(name = "ifrl", version = "0.1.0")
++bazel_dep(name = "wruh", version = "0.1.0")
++
++git_override(
++    module_name = "ifrl",
++    commit = "6bf398e37aa0c082fe7a981fe1a1419564ef4c15",
++    remote = "https://github.com/heartpunk/ifrl.git",
++)
++
++git_override(
++    module_name = "ayxg",
++    commit = "ff66170213f131cc21fbe5eb5727c2831688ce7e",
++    remote = "https://github.com/heartpunk/ayxg.git",
++)
++
++git_override(
++    module_name = "wruh",
++    commit = "a766905f9a84d157b4453acd4065dfae8498a23c",
++    remote = "https://github.com/heartpunk/wruh.git",
++)
+diff --git a/Reference/BUILD.bazel b/Reference/BUILD.bazel
+new file mode 100644
+index 0000000000000000000000000000000000000000..635eb47c8ea3e5c922a091ac177ff73c11d07a0b
+--- /dev/null
++++ b/Reference/BUILD.bazel
+@@ -0,0 +1,191 @@
++# Module graph from RewindVM run 03f9e21a483fa8da.
++
++load("@ifrl//bazel/lean:defs.bzl", "lean_module")
++
++lean_module(
++    name = "Binders",
++    package_name = "utemReborn",
++    src = "Binders.lean",
++    external = True,
++    module_name = "Reference.Binders",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Rewrite",
++    ],
++)
++
++lean_module(
++    name = "Contexts",
++    package_name = "utemReborn",
++    src = "Contexts.lean",
++    external = True,
++    module_name = "Reference.Contexts",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//:FirstFutamura",
++        "//Reference:Transfer",
++    ],
++)
++
++lean_module(
++    name = "Facts",
++    package_name = "utemReborn",
++    src = "Facts.lean",
++    external = True,
++    module_name = "Reference.Facts",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "@ayxg//Ayxg/QfAbv:Update",
++    ],
++)
++
++lean_module(
++    name = "Graph",
++    package_name = "utemReborn",
++    src = "Graph.lean",
++    external = True,
++    module_name = "Reference.Graph",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Tagged",
++    ],
++)
++
++lean_module(
++    name = "GraphCorrect",
++    package_name = "utemReborn",
++    src = "GraphCorrect.lean",
++    external = True,
++    module_name = "Reference.GraphCorrect",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Graph",
++    ],
++)
++
++lean_module(
++    name = "Projector",
++    package_name = "utemReborn",
++    src = "Projector.lean",
++    external = True,
++    module_name = "Reference.Projector",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:GraphCorrect",
++        "//Reference:Strong",
++    ],
++)
++
++lean_module(
++    name = "Rewrite",
++    package_name = "utemReborn",
++    src = "Rewrite.lean",
++    external = True,
++    module_name = "Reference.Rewrite",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Facts",
++    ],
++)
++
++lean_module(
++    name = "Specialize",
++    package_name = "utemReborn",
++    src = "Specialize.lean",
++    external = True,
++    module_name = "Reference.Specialize",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Binders",
++    ],
++)
++
++lean_module(
++    name = "Strong",
++    package_name = "utemReborn",
++    src = "Strong.lean",
++    module_name = "Reference.Strong",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//:FutamuraCore",
++    ],
++)
++
++lean_module(
++    name = "Tagged",
++    package_name = "utemReborn",
++    src = "Tagged.lean",
++    external = True,
++    module_name = "Reference.Tagged",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Contexts",
++    ],
++)
++
++lean_module(
++    name = "Transfer",
++    package_name = "utemReborn",
++    src = "Transfer.lean",
++    external = True,
++    module_name = "Reference.Transfer",
++    options = {"weak.linter.concreteInstances": False},
++    transitive_imports = True,
++    visibility = [
++        "//visibility:public",
++    ],
++    worker = True,
++    deps = [
++        "//Reference:Specialize",
++    ],
++)
