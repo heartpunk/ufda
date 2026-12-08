@@ -1,0 +1,15 @@
+module(name = "ufda", version = "0.1.0")
+
+bazel_dep(name = "ifrl", version = "0.1.0")
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "equanimity", version = "0.1.0")
+bazel_dep(name = "wruh", version = "0.1.0")
+bazel_dep(name = "ixyk", version = "0.0.1")
+bazel_dep(name = "utem", version = "0.1.0")
+
+local_path_override(module_name = "ifrl", path = "../ifrl")
+local_path_override(module_name = "ayxg", path = "../ayxg")
+local_path_override(module_name = "equanimity", path = "../equanimity")
+local_path_override(module_name = "wruh", path = "../wruh")
+local_path_override(module_name = "ixyk", path = "../ixyk")
+local_path_override(module_name = "utem", path = "../utem")

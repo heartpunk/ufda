@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Compose the existing component Nix environments; execute Bazel only at UFDA.
+set -euo pipefail
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+root=$(dirname "$here")
+(($# > 0)) || { echo 'Usage: ./suite-bazel COMMAND [ARGS...]' >&2; exit 2; }
+command=$1; shift
+exec "$root/dev" equanimity shell --command \
+  "$root/dev" wruh shell --command bash -c '
+    root=$1; command=$2; shift 2
+    cd "$root/ufda"
+    exec bazel "$command" --lockfile_mode=off "$@"
+  ' bash "$root" "$command" "$@"
