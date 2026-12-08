@@ -1,0 +1,178 @@
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 5128f50c9c22dc4c656e2fdf1664271e4e92eec3..1fa77193dd52fc300b33e65c31ac5de3dcf80d7a 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -46,6 +46,8 @@ ayxg_python_repository = use_repo_rule(
+ ayxg_python_repository(name = "wruh_ayxg")
+ 
+ bazel_dep(name = "ayxg", version = "0.1.0")
++bazel_dep(name = "equanimity", version = "0.1.0")
++local_path_override(module_name = "equanimity", path = "../equanimity")
+ git_override(
+     module_name = "ayxg",
+     remote = "https://github.com/heartpunk/ayxg.git",
+diff --git a/extractor/BUILD.bazel b/extractor/BUILD.bazel
+index f1a377441d3efd9bb4aa72f5ba18dd615cea8992..d7f2824e5b32aed6072c5a5d726efd4f06c5a6e8 100644
+--- a/extractor/BUILD.bazel
++++ b/extractor/BUILD.bazel
+@@ -8,7 +8,11 @@ py_library(
+     srcs = glob(["*.py"]),
+     data = ["amd64_smoke.hex"],
+     visibility = ["//tests:__pkg__"],
+-    deps = ["@shared_angr//:pkg", "@wruh_ayxg//:z3", "@wruh_equanimity//:backend"],
++    deps = [
++        "@equanimity//equanimity:backend_sources",
++        "@shared_angr//:pkg",
++        "@wruh_equanimity//:extras",
++    ],
+ )
+ 
+ py_test(
+@@ -30,7 +34,7 @@ py_binary(
+     srcs = ["extract_cli.py"],
+     main = "extract_cli.py",
+     data = ["@nix_native_deps//:libstdcxx"],
+-    visibility = ["//lua:__pkg__"],
++    visibility = ["//visibility:public"],
+     deps = [":test_runtime"],
+ )
+ 
+@@ -39,7 +43,7 @@ py_binary(
+     srcs = ["car.py", "shard_bundle.py"],
+     main = "shard_bundle.py",
+     visibility = ["//lua:__pkg__"],
+-    deps = ["@wruh_ayxg//:ayxg"],
++    deps = ["@ayxg//:ayxg"],
+ )
+ 
+ integer_setting(
+diff --git a/tests/test_fault_edge_parity.py b/tests/test_fault_edge_parity.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..df29f0be9e1536ef4c45ec9d2fbdd67ba55abedd
+--- /dev/null
++++ b/tests/test_fault_edge_parity.py
+@@ -0,0 +1,64 @@
++"""Compare HLT fault edges in the declaration context shared by both encodings."""
++
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++from extractor.elf_fixture import elf_fixture
++
++from ayxg.codec import loads
++from ayxg.expr import Declaration, TermSort, TypedExpr
++from ayxg.substitution import substitute_exprs
++from extractor.fresh import FreshFunction
++
++
++def positional_roots(declarations, roots):
++    positions = {d.name: TypedExpr.at(i, d.sort) for i, d in enumerate(declarations)}
++    return substitute_exprs(roots, positions)
++
++
++class FaultEdgeParity(unittest.TestCase):
++    def test_wrong_register_is_distinguishable(self):
++        bv64 = TermSort.bv(64)
++        declarations = (Declaration("rax", bv64), Declaration("rip", bv64))
++        expected = positional_roots(declarations, (TypedExpr.var("rip", bv64),))
++        self.assertEqual(expected, (TypedExpr.at(1, bv64),))
++        self.assertNotEqual(expected, (TypedExpr.at(0, bv64),))
++
++    def check_hlt(self, command):
++        with tempfile.TemporaryDirectory() as directory:
++            binary = Path(directory) / "fixture.so"
++            output = Path(directory) / "bundle.json"
++            elf_fixture(binary, code=b"\xf4")
++            env = dict(os.environ, WRUH_PYTHON=sys.executable)
++            env["PYTHONPATH"] = os.pathsep.join(str(Path(p).absolute()) for p in sys.path if p)
++            subprocess.run([*command, "--artifact", str(binary), "--root", "fixture",
++                            "--root-only", "--output", str(output)], env=env, check=True)
++            record, = loads(output.read_text())["functions"]
++
++        function = FreshFunction.from_data(record)
++        edge, = function.local_edges
++        self.assertEqual(edge.source, function.entry)
++        self.assertEqual((edge.jumpkind, edge.fault_kind, edge.summary.target.kind),
++                         ("Ijk_SigTRAP", "general_protection", "error"))
++        pc = TypedExpr.bv_lit(64, function.entry)
++        rip = TypedExpr.var("rip", pc.sort)
++        guard = TypedExpr.conjoin(TypedExpr.equal(pc, rip), TypedExpr.bool_lit(True))
++        declarations = function.declarations
++        assignments = edge.summary.simultaneous_update
++        self.assertEqual([a.name for a in assignments], [d.name for d in declarations])
++        # HLT preserves every other register and memory, and reports the faulting PC.
++        updates = [pc if d.name == "rip" else TypedExpr.var(d.name, d.sort) for d in declarations]
++        expected = (guard, pc, *updates)
++        actual = (edge.summary.guard, edge.summary.mirrored_pc, *(a.value for a in assignments))
++        self.assertEqual(positional_roots(declarations, actual), positional_roots(declarations, expected))
++
++    def test_python_hlt(self):
++        self.check_hlt([sys.executable, "-m", "extractor.extract_cli"])
++
++    @unittest.skipUnless(os.environ.get("WRUH_LEAN_EXE"), "requires built Lean extractor")
++    def test_lean_hlt(self):
++        self.check_hlt([os.environ["WRUH_LEAN_EXE"]])
+diff --git a/tests/test_loaded_image_semantics.py b/tests/test_loaded_image_semantics.py
+index 64b8e58d3da73cbd06c9555a3ba5a16e3f0e84f1..a4d887cf8f39c481cd49e891910434d51b21b2cb 100644
+--- a/tests/test_loaded_image_semantics.py
++++ b/tests/test_loaded_image_semantics.py
+@@ -153,7 +153,7 @@ class LoadedImageSemantics(unittest.TestCase):
+             path = Path(directory) / "relocations.so"
+             # PC32=4, absolute=8, IRELATIVE pending resolver=8, TLSDESC=16.
+             elf_fixture(
+-                path, ((0, 2, 1, 0), (8, 1, 1, 0), (24, 37, 0, 0x200), (40, 36, 1, 0))
++                path, ((0, 2, 1, 0), (8, 1, 1, 0), (24, 37, 0, 0x200), (40, 36, 1, 0)), code=b"\xc3"
+             )
+             self.assertEqual(
+                 [
+@@ -227,8 +227,8 @@ class LoadedImageSemantics(unittest.TestCase):
+                 root / "library.so",
+                 root / "objects.json",
+             )
+-            elf_fixture(entry)
+-            elf_fixture(library)
++            elf_fixture(entry, code=b"\xc3")
++            elf_fixture(library, code=b"\xc3")
+             record = {
+                 "path": str(library),
+                 "base_addr": 0x900000,
+@@ -267,7 +267,7 @@ class LoadedImageSemantics(unittest.TestCase):
+     def test_unknown_elf_relocation_fails_closed(self):
+         with tempfile.TemporaryDirectory() as directory:
+             path = Path(directory) / "unsupported.so"
+-            elf_fixture(path, ((0, 999, 1, 0),))
++            elf_fixture(path, ((0, 999, 1, 0),), code=b"\xc3")
+             with self.assertRaisesRegex(
+                 ValueError, "unsupported skipped ELF relocation 999"
+             ):
+diff --git a/tools/nix_native_deps.bzl b/tools/nix_native_deps.bzl
+index 5d3ad684f41e26d5e934c750dccb84ad7f50cdb7..b8c7a8cfbb2a514b27d932c674ff1295fe4d7444 100644
+--- a/tools/nix_native_deps.bzl
++++ b/tools/nix_native_deps.bzl
+@@ -82,10 +82,6 @@ ayxg_python_repository = repository_rule(
+ 
+ 
+ def _equanimity_repository_impl(ctx):
+-    source = ctx.getenv("WRUH_EQUANIMITY_SOURCE", "")
+-    if not source.startswith("/nix/store/") or not ctx.path(source + "/equanimity/__init__.py").exists:
+-        fail("Run Bazel in the pinned WRUH dev shell")
+-    ctx.symlink(ctx.path(source + "/equanimity"), "equanimity")
+     imports = ["."]
+     for i, path in enumerate(ctx.getenv("WRUH_ASPECTLIB_PATH", "").split(":")):
+         if not path.startswith("/nix/store/"):
+@@ -95,9 +91,8 @@ def _equanimity_repository_impl(ctx):
+         imports.append(name)
+     ctx.file("BUILD.bazel", """load("@rules_python//python:defs.bzl", "py_library")
+ py_library(
+-    name = "backend",
+-    srcs = glob(["equanimity/**/*.py", "extra*/**/*.py"]),
+-    deps = ["@shared_angr//:pkg", "@wruh_ayxg//:z3"],
++    name = "extras",
++    srcs = glob(["extra*/**/*.py"]),
+     imports = %s,
+     visibility = ["//visibility:public"],
+ )

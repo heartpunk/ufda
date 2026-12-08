@@ -1,0 +1,26 @@
+module(name = "ufda", version = "0.1.0")
+
+bazel_dep(name = "ifrl", version = "0.1.0")
+bazel_dep(name = "rules_python", version = "2.5.1")
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "equanimity", version = "0.1.0")
+bazel_dep(name = "wruh", version = "0.1.0")
+bazel_dep(name = "ixyk", version = "0.0.1")
+bazel_dep(name = "utem", version = "0.1.0")
+
+local_path_override(module_name = "ifrl", path = "../ifrl")
+local_path_override(module_name = "ayxg", path = "../ayxg")
+local_path_override(module_name = "equanimity", path = "../equanimity")
+local_path_override(module_name = "wruh", path = "../wruh")
+local_path_override(module_name = "ixyk", path = "../ixyk")
+local_path_override(module_name = "utem", path = "../utem")
+
+
+# Resolve Python through IFRL at the root, ahead of transitive defaults.
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.defaults(python_version = "3.12")
+python.toolchain(python_version = "3.12")
+
+shared_python = use_extension("@ifrl//bazel/ixyk/tools:nix_python.bzl", "nix_python")
+use_repo(shared_python, "nix_python_toolchains")
+register_toolchains("@nix_python_toolchains//:all")

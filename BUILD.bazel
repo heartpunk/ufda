@@ -1,0 +1,21 @@
+# UFDA composes source-owned targets; the component repos define the work.
+filegroup(
+    name = "suite",
+    srcs = [
+        ":semantics",
+        "@ayxg//:ayxg",
+        "@equanimity//:equanimity",
+        "@ixyk//extractor:artifact",
+        "@wruh//extractor:fresh_extract",
+    ],
+)
+
+filegroup(
+    name = "semantics",
+    srcs = [
+        "@ayxg//:Ayxg",
+        "@wruh//Wruh:FreshExtraction",
+        "@utem//:UtemReborn",
+        "@utem//:FirstFutamura",
+    ],
+)
