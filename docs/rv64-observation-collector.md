@@ -23,11 +23,11 @@ answer by a different algorithm, traverse different internal states and
 perform a different number of host operations. Keep one sample per selected
 hart, invocation and phase throughout.
 
-## The supplied view determines the observation
+## The supplied view defines the intended reading
 
 For a common request G, take the supplied `Fsoa.SymbolicView H G` for
 each system. It **is** the mapping. For every `i : Var G s` the view gives
-`view i : Expr H s`. At host state `h` the observation is
+`view i : Expr H s`. At host state `h` the intended reading is
 `Subst.eval view h : Env G`. AYXG's `Subst.eval_lookup` gives[^view][^subst]
 
 ```lean
@@ -36,19 +36,24 @@ Env.lookup (Subst.eval view h) i = Eval.eval h (view i)
 
 Thus the two systems can store their state in completely different orders.
 VTDO's `symbolicObserverScope` already evaluates their respective views into
-the same `Env G`. Use it directly. For a returned state, equality at every
+the same `Env G`. Use it directly. For two environments, equality at every
 requested variable suffices by `SymbolicView.env_ext`. No field permutation,
 second correspondence table or independent reading choice is available to
 the collector.[^symbolic][^ext]
 
-**Require faithful readback.** A collector evaluating the view on the actual
-instrumented state gets the equation above by construction. Any transport,
-partial acquisition or serialization must preserve it. A normalized sample
-claiming a value at i must yield that value of the view at this stop. Require
-all demanded values for a complete observation. Reject a broken binding or
-lossy readback even when it happens to agree with the prediction. A faithful
-record disagreeing with the prediction remains usable. Never use the
-prediction to construct or validate the record.
+**Require faithful symbolic views. Allow noisy observations.** For every
+admitted state at the selected cut, each system's view must express the
+intended reading. The lookup equation guarantees evaluation of the supplied
+expression. Establishing that it expresses the intended quantity belongs
+to the derivation of the view. The requirement that the comparison preserve
+the stakeholder's verdict is discussed below.
+
+The channel can deliver a different value. Keep the value it delivered.
+A usable sample may produce a false pass or a false failure. Acceptance
+requires a record interpretable for this request, with the requested
+coverage and provenance. It never requires knowing the true answer.
+Preserve repeated readings individually, including disagreements, so the
+channel itself can be investigated.[^verdict][^noise]
 
 ## What does the observation determine?
 
@@ -113,17 +118,19 @@ interface, domain, view or outcomes change.[^coordinates]
    the requested outcome or cap. Save the entry binding once per invocation.
    Emit each requested sample as it occurs, including repeated visits to the
    same site. A host batch may contain many such visits.[^mupu][^monitorType]
-2. **Read the selected cuts.** Evaluate the supplied views, retain the
-   stop evidence, and keep events ordered within each execution. Decode
+2. **Read the selected cuts.** Evaluate the supplied views on model states.
+   Retain the actual channel outputs and stop evidence separately, with
+   events ordered within each execution. Decode
    model paths with #27's `Gdb.Target.decode`. On a legal trace,
    `decode_iff` connects the returned packet to the first matched exit
    and the actual history. `dispatch` shows why a return to the very same
    state after a real edge can count when an empty path cannot.[^decode]
 3. **Align by the requested interactions.** For example, suppose both
    executions deliver the same console prefix and accept the same next
-   input. Sail then emits byte 65 and TinyEMU emits 66. Return the common
-   prefix, the first differing event and the two supporting intervals.
-   If one execution ends, report its stop. If capture has a gap, report
+   input. The Sail channel reports byte 65 and TinyEMU’s reports 66.
+   Return the common prefix, first differing event and supporting intervals.
+   Investigate channel noise and execution differences before assigning
+   a cause. If one execution ends, report its stop. For a gap, report
    the verified prefix and leave the gap unresolved. Never skip an event
    to realign the traces. Different dispatch counts are immaterial here.
 4. **Ask a finer question.** Between the last common interaction and the
@@ -185,9 +192,9 @@ cases to guide further testing where it remains open.
 
 The people responsible for the workload can revise the general requirement,
 their judgment about a case, or the proposed observation boundary. Keep all
-three open to challenge. First check capture fidelity and the actual
-execution so that a recording error does not turn into a specification
-change. Preserve each decision with its motivating examples and rerun the
+three open to challenge. Investigate channel errors and the actual execution before
+changing the specification on the strength of a discrepancy.
+Preserve each decision with its motivating examples and rerun the
 old cases under the revised claim. Record which former verdicts change and
 why. Reuse or repair the corresponding tests and proofs against the new
 claim. VTDO supplies evidence for this review. Stakeholders decide which
@@ -251,12 +258,16 @@ for investigation. Never select one because it matches the prediction.
 
 Build `Sample Context scalar` for this invocation and phase with optional
 slot values. Require the context to identify the binding and receipt.
-`Binding.fits` constrains only observed slots. A partial sample can constrain
-a trace while failing a complete comparison.[^resume][^assembly]
+`Binding.fits` requires exact agreement on supplied slots. Use it to ask
+whether a trace explains those readings exactly. A noisy sample may exclude
+the actual trace under that test. Keep the sample even if no such explanation
+is found. Likewise, a witness to exact agreement need not be the execution
+that generated the sample.[^resume][^assembly]
 
 For a bounded window, assemble the ordered events, counted instructions,
 final requested state and stop into the existing `Observation`. Keep its
-constituent samples addressable. Use the evaluated environment as state.
+constituent samples addressable. Use the received state for the record
+and the evaluated model state for the prediction.
 For `scalar`, decide equality by all requested typed lookups, justified by
 extensionality. Keep debugger addresses and evidence IDs for audit only.
 The executable comparator needs `DecidableEq` for its actual observation
@@ -345,8 +356,8 @@ observation. Report incompatible profiles and permitted alternatives.[^direct]
 
 VTDO's A04 quantifies over every model and case in the process. The
 accepted-attempt theorem below concerns a particular returned record.
-Use the latter to interpret that comparison and the suffix theorem for
-a process with fallible observations.[^a04][^accepted][^suffix]
+Use the latter when its calibration premises hold. The suffix theorem
+also applies to processes with persistent observation noise.[^a04][^accepted][^suffix]
 
 Keep four questions separate.
 
@@ -356,18 +367,43 @@ Keep four questions separate.
   every admitted case and pair of raw results. Equal registers can hide a
   different trap or a stalled entry. `Boundary.Covered` demands an exit
   from every admitted concrete entry, even when two entries look alike.[^adequacy][^boundary]
-- **Calibration** combines mandatory record fidelity to instrumented
-  execution with noninterference relative to native execution under the same
-  projection. Independent reads and controlled comparisons can expose errors.
-  They do not discharge these laws universally. With adequacy and both laws,
-  `compatibilityVerdict_accepted_iff` justifies both Boolean directions.[^accepted]
-- **Availability** is separate. Calibration on successful attempts beyond
-  a casewise almost-sure cutoff yields eventual positive soundness even if
-  there are no successes. The suffix theorem also needs monotonic retention,
-  discovery on every persistently wrong pass-free suffix, and a strictly
-  later positive verdict after discovery preceded by uninterrupted error
-  and no pass since the suffix start. This last premise needs a usable
-  attempt. Counts of successful samples prove none of these assumptions.[^suffix][^accepted]
+- **Calibration** can justify a particular verdict. If the returned record
+  equals the view of the instrumented execution and instrumentation leaves
+  the native reading unchanged, adequacy gives both directions of
+  `compatibilityVerdict_accepted_iff`. These are hypotheses of that theorem.
+  Neither is an admission check on samples.[^accepted]
+- **Availability** concerns whether the process can actually obtain usable
+  observations when needed. Keep rejected attempts and missed cases visible
+  alongside usable samples. A process that always abstains never passes a
+  wrong model and still cannot deliver a needed positive verdict.[^suffix]
+
+### Use the noisy channel directly
+
+For each admitted case x and time n, the event to control is that the
+actual verdict is `some true` while the current model is wrong on x.
+VTDO #1's `eventual_positive_soundness_of_finite_false_pass_sum` takes
+a probability measure on runs, transfer of almost-everywhere statements
+to the process and a finite sum over n of those event probabilities for
+each x. First Borel–Cantelli gives eventual positive soundness without
+independence across times. This permits continuing read errors and false
+negatives. It does not imply that all later samples are accurate.[^noise]
+
+For example, an independently justified false-pass bound of `2^(-(n+1))`
+at time n would suffice. The design must account for the actual sampling,
+selection and decision procedure when justifying such a bound. A fixed
+per-read error estimate alone does not establish it. Keep each return
+as its own observation and record which verdict actually drove the process.
+Never discard outcomes by consulting the prediction or silently substitute
+a vote for the recorded sample.
+
+Feed eventual positive soundness into
+`case_eventually_always_correct_of_suffix` alongside monotonic retention,
+discovery on every persistently wrong pass-free suffix and repair yielding
+a strictly later pass after a discovery preceded by uninterrupted error
+and no pass since the suffix start. False negatives matter for repair.
+Eventual calibration on successful attempts is another sufficient route
+to positive soundness. The false-pass argument needs no such cutoff for
+readback fidelity.[^suffix][^accepted][^noise]
 
 ## Implementation and check order
 
@@ -375,10 +411,11 @@ Keep four questions separate.
    Run Load and the selected Step family through the requested outcome.
    Vary the image, horizon and input history independently. Check repeated
    calls, self-loops, traps, waits and early termination.
-2. Round-trip each sample through storage. Check equality with evaluation
-   of its supplied view. Change the order of acquisition, relocate an image,
-   and inject a wrong frame, stale epoch, missing CSR or RAM coverage hole.
-   Exercise the same checks on fresh and replayed runs.
+2. Round-trip the **received** samples through storage. Inject well-formed
+   wrong values and check that they survive readback. Exercise both a false
+   pass and a false failure. Separately test a stale epoch, undecodable
+   record and missing required range, which yield no verdict. Repeat on
+   fresh and replayed runs.
 3. Compare two systems at the chosen outer boundary. Test one calibrated
    observation against both a correct prediction and a deliberately wrong
    one. Require the actual comparator to distinguish them. Include a pair
@@ -420,21 +457,23 @@ the ordered records, never the deduplicated projection inputs. For a new run,
 save the entry binding, stop receipts, Load arguments and classified Step
 outcomes as each becomes available. Preserve partial evidence on failure.[^monitor]
 
-**Worked readback (illustrative values).** In the eight-record Sail fixture,
-records 4 and 5 (zero-based) belong to the second Step. At record 5 follow
-`values.x1.expression` to `$bound_model->zx1.bits`. Given a verified
-eight-byte value 17, require bv64 17 at scalar slot 1 of the evaluated
-view. Suppose x2 is 34.
-Archive the raw record and read back by stop key, context and slot. Decode
-again from the original bytes where available. Reversing the order in which
-the results arrive must leave the observation unchanged. Swapping the two
-values on serialization instead violates faithful readback and must be
-rejected. For a faithful record, a prediction of 34 and 17 differs at both
-slots. With all 38 fields accounted for, compare the evaluated scalar
-environment to the prediction for that exit. A missing mstatus yields an
-incomplete record for this request even if the other 37 agree.
-A complete scalar comparison still cannot answer a request
-for trap or retirement evidence without the corresponding events.
+**Worked noisy readback (illustrative values).** In the eight-record
+Sail fixture, records 4 and 5 (zero-based) belong to the second Step.
+At record 5 follow `values.x1.expression` to `$bound_model->zx1.bits`.
+Suppose the faithful view at this exit gives 17 at scalar slot 1 and a
+noisy read returns 19. Store 19. Assume all other requested values agree,
+instrumentation is noninterfering, and the required behavior in this
+example is exact scalar equality.
+
+| Prediction at x1 | Received x1 | Actual verdict | Semantic result |
+| --- | --- | --- | --- |
+| 17 | 19 | False | Correct prediction, false failure |
+| 19 | 19 | True | Incorrect prediction, false pass |
+
+Both rows use the same usable observation. An independent control supplies
+17 in this test. In ordinary collection that value may be unknown. If
+mstatus is absent from a request requiring all 38 slots, preserve the
+partial sample and report an incomplete record for the full comparison.
 
 ### QEMU dispatch and readback
 
@@ -588,3 +627,5 @@ interior observations unavailable.[^targets]
 [^search]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `VTDO.lean`, lines 144–196.
 
 [^a04]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `Convergence/Spine.lean`, lines 88–91.
+
+[^noise]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `VTDO.lean`, lines 278–297, `eventual_positive_soundness_of_finite_false_pass_sum`.
