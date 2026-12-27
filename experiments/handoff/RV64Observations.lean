@@ -1,5 +1,9 @@
-import ToolCoordinates
-import Fsoa.SymbolicRelation
+module
+
+public import ToolCoordinates
+public import Fsoa.SymbolicRelation
+-- The duplicate-name check reduces the decimal suffixes of x1 through x31.
+import all Init.Data.Repr
 
 /-! Review draft. This is an observation vocabulary for one selected RV64 hart.
     Each context below fixes the requested fields before looking at any backend.
@@ -7,7 +11,9 @@ import Fsoa.SymbolicRelation
 namespace Ufda.RV64
 open Ayxg.QfAbv Fsoa Handoff
 
-private def words (names : List String) : Ctx :=
+@[expose] public section
+
+def words (names : List String) : Ctx :=
   names.map fun n => ⟨n, .bv 64⟩
 
 /-- The current architectural PC at the specified cut. x0 has no storage slot. -/
@@ -98,6 +104,8 @@ theorem complete {H G : Ctx} (v : SymbolicView H G) :
     congr 1
     funext s i
     cases i <;> rfl
+
+end
 
 example : scalar.length = 38 := by decide
 example : (scalar.map Decl.name).Nodup := by decide
