@@ -1,27 +1,27 @@
 # Collecting RV64 observations across Load and Step
 
-**Start with RV64, using the compiled Sail simulator as the observed implementation.**
-Follow an image through initialization and successive guest attempts, including
-traps, waits and changes of control flow. Keep one observation per requested
-hart, invocation and phase. A run can supply many observations. A scheduler
-batch supplies no implicit instruction samples.
+**Give two implementations the same guest workload and ask whether they
+agree at the boundary the caller cares about.** For example, run a Linux
+image under Sail and TinyEMU. Compare guest-visible interactions through
+a selected workload result. When interactions differ, return
+the two observations and the executions that produced them. Ask a finer
+question about the same interval, down to an individual guest attempt when
+useful. The caller can also ask whether an entire region can be replaced
+while preserving the outer result.
 
-The immediate question is whether the predicted and returned observations
-agree for the same input and boundary. The answer must be traceable back to
-the raw stop even if the answer is “no comparison”. This design consumes the
-review drafts independently of their merge order. Research revisions below
-require the sibling checkouts and in places private artifacts. They are source
-locators, not claims that the public tree builds or that a run was reproduced.
+**Start with RV64.** The shared request in #26 and the direct generated
+Sail semantics give us both a common vocabulary and a way to vary symbolic
+inputs to the reference step. Compiled Sail and TinyEMU give us different
+ways to execute the workload. Use the same collection procedure with x86
+by supplying its views and monitors. QEMU contributes a particularly useful
+technique for binding a dispatch to its activation and checking reads
+against separately acquired memory.[^request][^direct][^targets][^dispatch][^fixture]
 
-| Route | Evidence we can use | Limit for this collector |
-| --- | --- | --- |
-| RV64 | A shared typed request, a firmware fixture with one Load and three Step pairs, and direct generated Sail semantics.[^request][^monitor][^direct] | The fixture lacks full outcome evidence, normalized samples and execution of projected reads. Other targets still need current bindings. |
-| x86 | QEMU has frame-sensitive dispatch probes and a four-cut readback check for RAX, RSP and CS.[^dispatch][^fixture] | The ELF Load and BIOS Step fixtures are separate. The later combined challenge constructs a proposition from snapshots. Neither provides generic dispatch discovery or fault coverage.[^qemu][^combined][^rom] |
-
-Carry the x86 wrong-frame and independent bit-flip checks into RV64. Reserve
-x86 as a second consumer once its requested view and operation boundaries
-cover the workload. The choice prioritizes a common request and real repeated
-invocations, while retaining the stronger x86 checks.
+The workload chooses the image, inputs, observation points and duration.
+The request chooses what must be preserved. A system may compute the
+answer by a different algorithm, traverse different internal states and
+perform a different number of host operations. Keep one sample per selected
+hart, invocation and phase throughout.
 
 ## The supplied view determines the observation
 
@@ -50,11 +50,150 @@ lossy readback even when it happens to agree with the prediction. A faithful
 record disagreeing with the prediction remains usable. Never use the
 prediction to construct or validate the record.
 
-Where a target lacks a view, report that gap. The projection work below
-explains how existing evidence can supply one upstream. A list of raw debugger
-values alone cannot supply symbolic expressions for arbitrary states.
+## What does the observation determine?
 
-## Fix the question before running
+Fix the outer requirement first. For a particular request it might be the
+ordered device interactions, completion status and output of a guest
+workload. For another it might be every architectural attempt and its
+effects. Keep the stronger internal comparisons available for investigation.
+A difference there can explain an outer difference, or show that a proposed
+intermediate agreement was unnecessarily strong.
+
+Use the two existing VTDO constructions at the same chosen boundary.
+
+- For particular executions, `symbolicObserverScope` projects the left
+  and right states through their own views. Compare the resulting readings
+  together with the events and outcomes the request promises.[^symbolic]
+- For possible behaviors, pass each system's relation between the chosen
+  cuts and its view to `symbolicStage`. By AYXG's `StageView.observed_iff`,
+  a pair of readings is in the observed relation exactly when a concrete
+  related pair projects to it. Compare both inclusions for compatibility.
+  `Compatible.transport` then moves properties of that observed relation
+  between systems. Use the relation for the whole selected region when
+  comparing regions. Include promised effects and progress in the claim
+  wherever endpoints alone would lose them.[^relation][^boundary]
+
+At a fixed admitted case, ask whether **two executions or predictions
+indistinguishable to the comparison can have different required verdicts**.
+If so, retain that pair as a counterexample and use it to find the lost
+distinction. Otherwise the verdict factors through the readings on their
+realized image. To use equality as the decision procedure, establish that
+the factor actually is equality. VTDO's `ObservationAdequacy` states the
+iff for every raw pair at every admitted case. A result restricted to
+reachable pairs must state that scope explicitly.[^adequacy][^accepted]
+
+For a request-indexed claim, use `VTDO.ofStage` with the entry relation
+and the classifier of the selected endpoints. Pass the very same
+`Subst.eval view` as its explicit `read` argument. Supply the relation to the
+first exit as the stage relation. Keep each concrete entry for coverage.
+`VTDO.bad` includes missing entries and stalled representatives as well
+as unequal sets of outcomes. Use `bad_subset_open` to focus property
+search on the remaining requests once coverage and agreement outside that
+set are established. Collected observations give concrete cases to examine.
+The coverage and agreement arguments justify excluding a region from
+search.[^boundary][^search]
+
+Seek pairs that agree at a proposed cut, vary a later input and compare
+the required outcomes. For fixed external choices, a single distinguishing
+continuation refutes interchangeability at that cut. For a set-valued
+requirement, test membership or inclusion as specified.
+For arbitrary checkpoint substitution the same view must determine the
+required future behavior for **every** admitted continuation. A particular
+replacement can instead be justified on the pairs it actually constructs.
+Preserve the outer requirement while revising where to cut or what to
+retain. A revision changes contract identity when the declared
+interface, domain, view or outcomes change.[^coordinates]
+
+## Collect a workload and investigate a difference
+
+1. **Run both sides.** Give each Load its implementation-specific encoding
+   of the same guest inputs. Check the effective guest mappings and initial
+   conditions. Follow each execution from its own Load exit through the
+   real history to its first Step. Then follow successive invocations until
+   the requested outcome or cap. Save the entry binding once per invocation.
+   Emit each requested sample as it occurs, including repeated visits to the
+   same site. A host batch may contain many such visits.[^mupu][^monitorType]
+2. **Read the selected cuts.** Evaluate the supplied views, retain the
+   stop evidence, and keep events ordered within each execution. Decode
+   model paths with #27's `Gdb.Target.decode`. On a legal trace,
+   `decode_iff` connects the returned packet to the first matched exit
+   and the actual history. `dispatch` shows why a return to the very same
+   state after a real edge can count when an empty path cannot.[^decode]
+3. **Align by the requested interactions.** For example, suppose both
+   executions deliver the same console prefix and accept the same next
+   input. Sail then emits byte 65 and TinyEMU emits 66. Return the common
+   prefix, the first differing event and the two supporting intervals.
+   If one execution ends, report its stop. If capture has a gap, report
+   the verified prefix and leave the gap unresolved. Never skip an event
+   to realign the traces. Different dispatch counts are immaterial here.
+4. **Ask a finer question.** Between the last common interaction and the
+   differing output, inspect the selected hart at corresponding trap and
+   return boundaries. Compare the scalar view, then the translation view
+   and the physical bytes feeding the output where needed. For example,
+   equal scalar readings with different output buffers suggest testing
+   whether retaining the relevant RAM range separates these cases.
+   Re-evaluate views on retained states, or acquire the needed observations
+   by replay. Keep the original comparison intact. A finer difference is
+   a lead for investigation, and its causal role can be tested by varying
+   the relevant input.
+5. **Try a different boundary.** If a fast implementation can cover the
+   whole interval, compare its continuation with the original from-scratch
+   result on the same inputs. For a changed future input B, compare fresh
+   A, fresh B, replay A with A, and continuation from A with B. Choose A
+   and B with distinguishable required results. The last run should agree
+   with fresh B.
+   For Linux boot, align by milestone and visit number, for example
+   OpenSBI handoff, kernel initialization and userspace readiness. Alternate
+   which of two independent boots restores at a milestone so the other
+   supplies an uninterrupted control across that interval. A branch of one
+   recording retains its lineage. Use `ResumeToProbe` and `OverlapRequest`
+   with backend-specific coordinates and bindings. Specify whether the question concerns
+   a local suffix or also the inherited prefix.[^overlap]
+
+This example uses illustrative bytes. The same procedure applies when the
+two systems agree at the outer boundary and disagree at some intermediate
+cut. That pair is evidence for investigating a coarser comparison or a
+shortcut. Keep the original workload and its checks available to assess
+each candidate.
+
+### Stakeholder review and reflective equilibrium
+
+Start with the people who depend on the result. Ask each what they believe
+the system promises, whose actions can affect that promise and what would
+convince them it was broken. The hypergame question here is whether they
+are reasoning about the same interaction at all. Seek cases that distinguish
+their interpretations before turning a candidate goal into a VTDO requirement.
+The participants can agree on what distinguishes the positions while still
+disagreeing about which promise to adopt.
+
+Put the proposed compatibility claim beside the cases that led people to
+choose it, including cases where the comparison challenges their judgment.
+For the console example, ask what else the workload promises. If the two
+systems print identical output but only one persists the requested write,
+someone relying on durability has a concrete reason to include that effect.
+If both satisfy the workload and differ only in internal dispatch order,
+someone proposing exact dispatch agreement can explain who relies on it
+or release that constraint.
+
+Turn the competing readings into a property search. For a success message,
+interrupt at different points around acknowledgement, restart and read the
+data back. Keep the console trace, acknowledgement, restart conditions and
+readback together. Compare the same executions under both promises. A case
+where console agreement holds and durability fails explains exactly what
+the stronger promise buys. Prove the property where possible and use such
+cases to guide further testing where it remains open.
+
+The people responsible for the workload can revise the general requirement,
+their judgment about a case, or the proposed observation boundary. Keep all
+three open to challenge. First check capture fidelity and the actual
+execution so that a recording error does not turn into a specification
+change. Preserve each decision with its motivating examples and rerun the
+old cases under the revised claim. Record which former verdicts change and
+why. Reuse or repair the corresponding tests and proofs against the new
+claim. VTDO supplies evidence for this review. Stakeholders decide which
+commitments to retain.
+
+## Specify each comparison before running it
 
 1. Use #27's `ContractSpec` to identify the interface, allowed inputs, view
    and outcomes. Keep the model version and any conformance evidence separate.
@@ -73,7 +212,7 @@ values alone cannot supply symbolic expressions for arbitrary states.
    `StopReason`. A cap stop needs exactly the cap, a real outcome may occur
    earlier. A watchdog expiry alone establishes neither divergence nor a
    guest outcome.[^window]
-3. Request #26's `scalar` unchanged at each selected cut. Store the context
+3. For a scalar request use #26's `scalar` unchanged. Store the context
    revision, slot and name together. Positions 0–31 are guest pc and x1–x31
    (64 bits), 32 is effective XLEN in bits (8), 33 privilege (2, U/S/M =
    0/1/3), 34–37 raw mepc, mcause, mtvec, mstatus (64 each). Keep x0 as an
@@ -88,28 +227,7 @@ values alone cannot supply symbolic expressions for arbitrary states.
    is valid. Preserve dependencies on omitted state when evaluating whether
    this view suffices for the next operation.[^ram]
 
-## Follow the actual invocation
-
-Use the firmware ELF, RV64D configuration, layout, debugger, role selections
-and model graph named by the fixture. Check their digests. Resolve each call
-and its immediately following instruction against the source token, line
-table, image and disassembly, then relocate through the live map. The old
-model target stays attached to its own graph.[^inputs][^launch][^sites]
-
-| Cut in the pinned Sail image | What to retain and test |
-| --- | --- |
-| `init_model` at `0x27bfe` → `0x27c03` | After preinit, bind the model from RSI, thread, stack and frame. The Load input is the image and initialization arguments. Pre-Load register values are diagnostics. Match the return first, then classify Continue (fixture EAX = 2), failure, DTS success, exception or absent return. Independently check reset PC and loaded bytes before asserting success. |
-| Intervening execution | Preserve callback installation, entry into `run_model` and pre-step actions. A loop stop before the call supplies no Step. Keep the actual history even if the sampled fields agree. |
-| `try_step` at `0x2b820` → `0x2b825` | Bind RDI and the new invocation after pre-callbacks. Match the same model, thread, saved RSP and RBP. Separate retirement, trap, exception and wait using the return and effects. Keep post-callbacks, ticks, counters and loop checks outside this pair. |
-
-These offsets and scopes are specific to the selected roles.[^roles]
-The script records expression, value and byte size, checks the frame and
-Load return, and saves the sequence in `capture.json`. Its four projection
-actions share expression identities across repeated calls. Read values from
-the ordered records, never the deduplicated projection inputs. The recorded
-pairs alone lack per-Step outcome decoding, complete stop receipts, persistent
-frame evidence and a general argument-to-Load mapping. A failed script can
-leave no complete capture. Preserve the failure independently.[^monitor]
+## Bind the observation to its execution
 
 For each stop tie `NativeSite`, `LocatedSite`, `DwarfContext` and `ProbeSpec`
 to the exact ELF segment, relocation, debug bundle, inline stack and expression.
@@ -120,44 +238,14 @@ increasing sequence. Reject stale tokens. A restore or debugger mutation
 breaks continuity. Leave absent branch counts absent. Director inspection
 and controller edits are distinct from a machine run.[^coordinates][^resume][^director]
 
-### Extending to the six annotated targets
-
-Read `annotations/<target>/source/<stem>.source.jsonld` and
-`annotations/<target>/dwarf/<stem>.dwarf.jsonld` using the inventory and
-launch inputs in the stage ledger.[^inventory] Verify the full source digest,
-selected byte and text ranges, exact predecessor bytes, debug ELF, mapped
-segment bytes and receipt witness. Require the expression's linking annotation
-to identify the DWARF ID and relevant native targets. Keep alternative
-expressions and misses. An unchanged ID alone cannot validate a predecessor.
-
-**Block the historical bindings against the revised source.** All 28 receipts
-in this snapshot concern the earlier quote selections. For example, SimRV's
-`hart-fast-batch` source selects bytes [51219, 53627), while the DWARF
-record quotes the signature and names segment 3 offsets 3326976 and 3403533.
-Those are candidate sites pending rebinding and replay. A signed receipt
-does not demonstrate a hit.[^history][^src][^dwarf]
-
-| Target | How to interpret its stems once validated |
-| --- | --- |
-| SimRV | Follow load, distinguish machine-fast-batch from hart-fast-batch and the prepare/execute/finalize fallback from hart-step. An early machine return may skip the hart. Exclude later UART service from the hart cut. |
-| ttsim | Separate both load writes, reset and step. Locate the selected hart within the cumulative scheduler budget. |
-| TinyEMU | Keep machine and hart load/step separate. Track both XLEN dispatch loops, indirect tail transfer and clock input on the patched build. |
-| Simmerv | Check load success separately, then machine-step and hart-step block and exceptional exits. |
-| Spike | Follow machine-load and HTIF load through reset. Retain inline context and all return candidates for machine-step and hart step. |
-| RVVM | Follow machine-load, payload-load, board ticks, hart-loop and hart-step with thread ordering. Do not assemble an atomic state across different times. |
-
-Use each target's own launch recipe. Establish equivalent loaded guest bytes,
-platform and cuts before comparing raw images with wrapped ELFs. Where only
-a batch boundary is visible, report exactly that scope and mark requested
-interior observations unavailable.[^targets]
-
 ## From a supplied view to a verdict
 
 For each debugger-backed slot keep the raw expression, type, width, evaluation
 context, normalization and originating stop. Decode only passive reads with
 known representation. For example, the Sail fixture reads `zPC.bits`,
 `zx1.bits` and `zxlen`. The supplied view must express the conversion from
-XLEN encoding to bit count. Without that derivation XLEN is unresolved. Record unavailable here, unsupported feature,
+XLEN encoding to bit count. Without that derivation XLEN is unresolved.
+Record unavailable here, unsupported feature,
 evaluation failure and unattempted separately. Keep conflicting candidates
 for investigation. Never select one because it matches the prediction.
 
@@ -165,22 +253,6 @@ Build `Sample Context scalar` for this invocation and phase with optional
 slot values. Require the context to identify the binding and receipt.
 `Binding.fits` constrains only observed slots. A partial sample can constrain
 a trace while failing a complete comparison.[^resume][^assembly]
-
-**Worked readback (illustrative values).** In the eight-record Sail fixture,
-records 4 and 5 (zero-based) belong to the second Step. At record 5 follow
-`values.x1.expression` to `$bound_model->zx1.bits`. Given a verified
-eight-byte value 17, require bv64 17 at scalar slot 1 of the evaluated
-view. Suppose x2 is 34.
-Archive the raw record and read back by stop key, context and slot. Decode
-again from the original bytes where available. Reversing the order in which
-the results arrive must leave the observation unchanged. Swapping the two
-values on serialization instead violates faithful readback and must be
-rejected. For a faithful record, a prediction of 34 and 17 differs at both
-slots. With all 38 fields accounted for, compare the evaluated scalar
-environment to the prediction for that exit. A missing mstatus yields an
-incomplete record for this request even if the other 37 agree.
-A complete scalar comparison still cannot answer a request
-for trap or retirement evidence without the corresponding events.
 
 For a bounded window, assemble the ordered events, counted instructions,
 final requested state and stop into the existing `Observation`. Keep its
@@ -205,7 +277,7 @@ missing comparison separately. Do not turn this into a failed capture.
 A rejected attempt must remain visible even though the verdict forgets its
 reason.[^verdict]
 
-## Upstream derivation when a view is missing
+## Derive views and monitors from existing extraction work
 
 1. **Debugger.** Use WRUH's linked GDB object and debug identities and the
    authenticated graph root. Feed the rendered conditions and reads plus
@@ -271,6 +343,11 @@ specific architectural requirement, a named emulator for that implementation,
 and hardware only for matched platform executions with independently justified
 observation. Report incompatible profiles and permitted alternatives.[^direct]
 
+VTDO's A04 quantifies over every model and case in the process. The
+accepted-attempt theorem below concerns a particular returned record.
+Use the latter to interpret that comparison and the suffix theorem for
+a process with fallible observations.[^a04][^accepted][^suffix]
+
 Keep four questions separate.
 
 - **Observed agreement** compares the prediction with the returned record.
@@ -294,26 +371,111 @@ Keep four questions separate.
 
 ## Implementation and check order
 
-1. Pin the request, supplied views and image inputs. Verify that each
-   returned observation reads back exactly as the corresponding view evaluates.
-   Inventory every requested observation
-   before execution. Replay the existing Sail fixture as a parser regression.
-   Reject a changed ELF, stale source, wrong epoch, mixed hart or return to a
-   different frame. Report missing evidence even when the fixture checker passes.
-2. Preserve every invocation and failure. Round-trip raw and normalized
-   records, then exercise distinct registers, a missing CSR, a RAM coverage
-   hole, a trap, wait, cap and timeout. Read back the same verdict from
-   stored evidence. Retain attempted, rejected, usable and unattempted
-   counts by request, with the individual observations behind them.
-3. Execute projected reads and check them against independent target reads.
-   Test a wrong saved frame at the same site and a hidden stall at equal
-   visible state. Require the real Load-to-Step history. Report gaps in
-   projection or model coverage independently of concrete collection.
-4. Exercise varied firmware paths and windows across supported configurations.
-   Add each additional implementation only against its own validated inputs
-   and comparable cuts. Keep unresolved requests in the report. Publish
-   differences with the exact replay inputs and limit claims to demonstrated
-   scope. No convergence, full extraction or coverage result follows here.
+1. Start from a caller-supplied workload, contract, monitors and views.
+   Run Load and the selected Step family through the requested outcome.
+   Vary the image, horizon and input history independently. Check repeated
+   calls, self-loops, traps, waits and early termination.
+2. Round-trip each sample through storage. Check equality with evaluation
+   of its supplied view. Change the order of acquisition, relocate an image,
+   and inject a wrong frame, stale epoch, missing CSR or RAM coverage hole.
+   Exercise the same checks on fresh and replayed runs.
+3. Compare two systems at the chosen outer boundary. Test one calibrated
+   observation against both a correct prediction and a deliberately wrong
+   one. Require the actual comparator to distinguish them. Include a pair
+   that agrees on scalar state and differs in a promised effect. Test that
+   the review can trace each result back to the original evidence.
+4. Vary the internal boundaries and implementation while keeping the
+   workload fixed. Replay the distinguishing cases, test changed future
+   inputs against fresh executions and bring counterexamples back to
+   stakeholders. Track the cost of obtaining each usable observation and
+   report attempted, rejected, usable and unattempted counts alongside
+   the individual results.
+
+## Worked examples and regression inputs
+
+Use the following captures to exercise the general procedure. The addresses,
+field subsets, launch arguments and invocation counts belong to their examples.
+The research revisions identify source and artifacts in the sibling checkouts.
+Some artifacts require local access.
+
+### Sail call and return
+
+To reproduce the Sail example, use the firmware ELF, RV64D configuration,
+layout, debugger, role selections and model graph named by the fixture.
+Check their digests. Resolve the call and its immediate return site
+against the source token, line table, image and disassembly, then relocate
+through the live map. The old model target stays attached to its own graph.[^inputs][^launch][^sites]
+
+| Cut in the pinned Sail image | What to retain and test |
+| --- | --- |
+| `init_model` at `0x27bfe` → `0x27c03` | After preinit, bind the model from RSI, thread, stack and frame. The Load input is the image and initialization arguments. Pre-Load register values are diagnostics. Match the return first, then classify Continue (fixture EAX = 2), failure, DTS success, exception or absent return. Independently check reset PC and loaded bytes before asserting success. |
+| Intervening execution | Preserve callback installation, entry into `run_model` and pre-step actions. A loop stop before the call supplies no Step. Keep the actual history even if the sampled fields agree. |
+| `try_step` at `0x2b820` → `0x2b825` | Bind RDI and the new invocation after pre-callbacks. Match the same model, thread, saved RSP and RBP. Separate retirement, trap, exception and wait using the return and effects. Keep post-callbacks, ticks, counters and loop checks outside this pair. |
+
+These offsets and scopes are specific to the selected roles.[^roles]
+The script records expression, value and byte size, checks the frame and
+Load return, and saves the sequence in `capture.json`. Its four projection
+actions share expression identities across repeated calls. Read values from
+the ordered records, never the deduplicated projection inputs. For a new run,
+save the entry binding, stop receipts, Load arguments and classified Step
+outcomes as each becomes available. Preserve partial evidence on failure.[^monitor]
+
+**Worked readback (illustrative values).** In the eight-record Sail fixture,
+records 4 and 5 (zero-based) belong to the second Step. At record 5 follow
+`values.x1.expression` to `$bound_model->zx1.bits`. Given a verified
+eight-byte value 17, require bv64 17 at scalar slot 1 of the evaluated
+view. Suppose x2 is 34.
+Archive the raw record and read back by stop key, context and slot. Decode
+again from the original bytes where available. Reversing the order in which
+the results arrive must leave the observation unchanged. Swapping the two
+values on serialization instead violates faithful readback and must be
+rejected. For a faithful record, a prediction of 34 and 17 differs at both
+slots. With all 38 fields accounted for, compare the evaluated scalar
+environment to the prediction for that exit. A missing mstatus yields an
+incomplete record for this request even if the other 37 agree.
+A complete scalar comparison still cannot answer a request
+for trap or retirement evidence without the corresponding events.
+
+### QEMU dispatch and readback
+
+The QEMU ELF Load and BIOS Step examples exercise different parts of the
+procedure. Take the frame match from the TCI dispatch, vary the saved frame
+while holding the site fixed, and test the RAX, RSP and CS readback by
+changing each value independently. For a continuous run, follow the actual
+reset and vCPU history from the Load exit to dispatch as in the combined
+problem. Its snapshot reader constructs the proposition to check. Use each
+new workload's own activation, exits and requested view.[^dispatch][^rom][^fixture][^qemu][^combined]
+
+### Extending to the six annotated targets
+
+Read `annotations/<target>/source/<stem>.source.jsonld` and
+`annotations/<target>/dwarf/<stem>.dwarf.jsonld` using the inventory and
+launch inputs in the stage ledger.[^inventory] Verify the full source digest,
+selected byte and text ranges, exact predecessor bytes, debug ELF, mapped
+segment bytes and receipt witness. Require the expression's linking annotation
+to identify the DWARF ID and relevant native targets. Keep alternative
+expressions and misses. An unchanged ID alone cannot validate a predecessor.
+
+Use the 28 historical receipts to reproduce their original quote selections.
+Rebind and replay against the revised source before citing a current match.
+For example, SimRV's `hart-fast-batch` source selects bytes [51219, 53627), while the DWARF
+record quotes the signature and names segment 3 offsets 3326976 and 3403533.
+Those are candidate sites pending rebinding and replay. A signed receipt
+does not demonstrate a hit.[^history][^src][^dwarf]
+
+| Target | How to interpret its stems once validated |
+| --- | --- |
+| SimRV | Follow load, distinguish machine-fast-batch from hart-fast-batch and the prepare/execute/finalize fallback from hart-step. An early machine return may skip the hart. Exclude later UART service from the hart cut. |
+| ttsim | Separate both load writes, reset and step. Locate the selected hart within the cumulative scheduler budget. |
+| TinyEMU | Keep machine and hart load/step separate. Track both XLEN dispatch loops, indirect tail transfer and clock input on the patched build. |
+| Simmerv | Check load success separately, then machine-step and hart-step block and exceptional exits. |
+| Spike | Follow machine-load and HTIF load through reset. Retain inline context and all return candidates for machine-step and hart step. |
+| RVVM | Follow machine-load, payload-load, board ticks, hart-loop and hart-step with thread ordering. Do not assemble an atomic state across different times. |
+
+Use each target's own launch recipe. Establish equivalent loaded guest bytes,
+platform and cuts before comparing raw images with wrapped ELFs. Where only
+a batch boundary is visible, report exactly that scope and mark requested
+interior observations unavailable.[^targets]
 
 ## Source locations
 
@@ -416,3 +578,13 @@ Keep four questions separate.
 [^suffix]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `Convergence/Spine.lean`, lines 155–200.
 
 [^roles]: UFDA research input `roles.json`, SHA-256 `985edad68e7b9d7c6e90c3561bb7683e94dfc742975d9aad34af18a64eaa8bc2`, `target = sail`, Load and Step `scope`, `entry[0]` and `exit[0]`. See `ufda` at `ee40580203bdae1df266b5b68849473de782ae5e`, `experiments/sail_inputs.bzl`, lines 8–15.
+
+[^relation]: `ayxg` at `cfe130600c848cfac40b020201b3f1aa69f6ce9f`, `Ayxg/Compatibility.lean`, lines 43–44, 69–99.
+
+[^decode]: `ufda` at `aceb80dc0b16f3ebc4878c5e09f393f546f8fdd1`, `experiments/handoff/GdbAyxg.lean`, lines 230–302.
+
+[^overlap]: `ufda` at `aceb80dc0b16f3ebc4878c5e09f393f546f8fdd1`, `experiments/handoff/ToolCoordinates.lean`, lines 141–167.
+
+[^search]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `VTDO.lean`, lines 144–196.
+
+[^a04]: `vtdo` at `f056616c80af080df5d4fd411666743f303a5422`, `Convergence/Spine.lean`, lines 88–91.
