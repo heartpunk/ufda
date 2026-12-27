@@ -1,4 +1,4 @@
 module(name = "ufda", version = "0.1.0")
 
-# scripts/check-lean supplies the same pinned IFRL tree as the Nix toolchain.
+# The CI shell supplies the same pinned IFRL tree as the Nix toolchain.
 bazel_dep(name = "ifrl", version = "0.1.0")

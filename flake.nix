@@ -82,6 +82,9 @@
       lib = { inherit sources pins; };
       devShells = inputs.ixyk.inputs.nixpkgs.lib.genAttrs systems (system:
         builtins.mapAttrs (name: _: inputs.${name}.devShells.${system}.default) pins
-        // { default = mkShell system; });
+        // {
+          default = mkShell system;
+          ci = import ./.ci/shell.nix { inherit system; };
+        });
     };
 }

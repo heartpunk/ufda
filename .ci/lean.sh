@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 # Each project source needs a same-stem lean_module in its directory.
 # Keep the smoke explicit so an empty source tree cannot pass.
 targets=(//tests/lean:Smoke)
-sources=$(git ls-files --cached --others --exclude-standard -- '*.lean')
+sources=$(git ls-files --cached -- '*.lean')
 while IFS= read -r src; do
   [[ -n "$src" && "$src" != tests/lean/Smoke.lean ]] || continue
   dir=$(dirname "$src")
@@ -13,4 +13,5 @@ while IFS= read -r src; do
   targets+=("//${dir}:$(basename "$src" .lean)")
 done <<< "$sources"
 
-exec nix shell --file tests/lean/tools.nix --command ufda-lean "${targets[@]}"
+exec bazel --batch build --jobs=2 --symlink_prefix=/ --lockfile_mode=off \
+  --override_module=ifrl="${IFRL_ROOT:?run in the CI shell}" "${targets[@]}"
