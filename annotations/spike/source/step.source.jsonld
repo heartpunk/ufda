@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:hart-step-budget.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify the hart Step called by sim_t::step with the selected processor and its current budget n. Execution may yield, take a trap, stop at a trigger, enter debug mode or return while waiting for an interrupt. Returning does not establish how many instructions retired. Scheduler accounting and device ticks belong to the caller."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/riscv-software-src/riscv-isa-sim/7d673bdd2582a39e39d128167c80d0e068124f5d/riscv/execute.cc",
+      "schema:name": "riscv/execute.cc",
+      "schema:sha256": "634d3cbe8ca18ba3ae5637016003550c798e944466a18b3267c2a7f1157fc965",
+      "schema:isPartOf": {
+        "id": "https://github.com/riscv-software-src/riscv-isa-sim/tree/7d673bdd2582a39e39d128167c80d0e068124f5d",
+        "schema:version": "7d673bdd2582a39e39d128167c80d0e068124f5d"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 5354,
+        "end": 10037
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 5354,
+        "end": 10037
+      }
+    ],
+    "schema:sha256": "0231de9b0635186bb0a602f78a8e82aeb515d68559b459cb8dceec7db79824b2"
+  }
+}

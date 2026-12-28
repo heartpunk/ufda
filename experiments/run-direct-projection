@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "$2" in /*) out=$2 ;; *) out="$PWD/$2" ;; esac
+
+if [[ $# == 5 ]]; then
+  source=$(realpath "$3")
+  receipts=$(dirname "$(dirname "$(realpath "$4")")")
+  archive=$(realpath "$5")
+elif [[ $# == 2 ]]; then
+  r="${UFDA_WORKSPACE:?set UFDA_WORKSPACE to the suite root}"
+  receipts="${UFDA_ARTIFACTS:?set UFDA_ARTIFACTS to the monitor directory}"
+  archive="${UFDA_NATIVE_CAR:?set UFDA_NATIVE_CAR to the native GDB model}"
+  source="$r/ufda/experiments/GdbDirectProjection.lean"
+else
+  exit 2
+fi
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+sed -e '/^module$/d' -e 's/^public import/import/' -e '/^public section$/d' "$source" > "$tmp/GdbDirectProjection.lean"
+# Local Bazel action in the research execroot, using the prepared Lean artifacts.
+artifacts="$(realpath bazel-out/../../../external/ifrl++lean_repositories+ifrl_lean_artifacts/lib)"
+export LEAN_PATH=$(printf '%s:' "$artifacts"/* "$PWD"/bazel-out/k8-fastbuild/bin/external/*)
+/nix/store/k1ldwi04jfaj1sn0p580lj0yhhdwngwx-lean/bin/lean \
+  --load-dynlib="$PWD/bazel-out/k8-fastbuild/bin/external/ayxg+/native/car/liblean_runtime.so" \
+  --run "$tmp/GdbDirectProjection.lean" "$1" "$receipts" "$archive" "$out"

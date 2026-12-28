@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:hart-step.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify the cached decoded-block execution within machine Step. Use the returned count or exception as the boundary, not an assumed single retirement. The standalone step_single is not this executed path."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/tommythorn/simmerv/7535ff31d46ad26b8ed50b3f8f70588949a868ba/src/cpu.rs",
+      "schema:name": "src/cpu.rs",
+      "schema:sha256": "214e7bbd4e64f985521239033f054c4a2ab299af846ada61fc7c64503492be77",
+      "schema:isPartOf": {
+        "id": "https://github.com/tommythorn/simmerv/tree/7535ff31d46ad26b8ed50b3f8f70588949a868ba",
+        "schema:version": "7535ff31d46ad26b8ed50b3f8f70588949a868ba"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 36462,
+        "end": 50354
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 36470,
+        "end": 50514
+      }
+    ],
+    "schema:sha256": "1622e995c81ec5c2dc4777b3a3336775b498ec3a478ef5adb51b89e272ebd211"
+  }
+}

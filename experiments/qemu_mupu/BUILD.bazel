@@ -1,0 +1,74 @@
+load(":check_receipt.bzl", "qemu_mupu_check_receipt")
+load("//experiments/qemu_live:worker.bzl", "QEMU_CAPTURE_WORKER")
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+
+load("@equanimity//tools/qemu-gdb-monitor:live_capture.bzl", "qemu_mupu_receipt")
+
+_CAPTURE = "//experiments/qemu_live:capture"
+_MODEL = "@wruh//qemu:bundle"
+_LIBRARY_CARS = "@wruh//qemu_deps:bundle"
+
+qemu_mupu_receipt(
+    name = "generate_mupu",
+    exec_properties = QEMU_CAPTURE_WORKER,
+    capture = _CAPTURE,
+    model = _MODEL,
+    library_cars = _LIBRARY_CARS,
+    library_elfs = "@wruh//qemu_deps:library_elfs",
+    library_manifest = "@wruh//qemu_deps:linked_libraries.json",
+    out = "qemu-mupu-receipt.json",
+    tool = "@equanimity//tools/qemu-gdb-monitor:render_live_mupu",
+    visibility = ["//visibility:public"],
+)
+
+lean_module(
+    name = "QemuMupuReceipt",
+    src = "QemuMupuReceipt.lean",
+    module_name = "QemuMupuReceipt",
+    package_name = "ufda",
+    legacy = True,
+    worker = True,
+)
+
+lean_module(
+    name = "QemuMupuProblem",
+    src = "QemuMupuProblem.lean",
+    module_name = "QemuMupuProblem",
+    package_name = "ufda",
+    legacy = True,
+    external = True,
+    transitive_imports = True,
+    worker = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        ":QemuMupuReceipt",
+        "@utem//Reference:NativeCar",
+        "@utem//:FirstFutamura",
+        "@fsoa//:Fsoa.Compiler",
+        "@ayxg//Ayxg/QfAbv:ByteMemory",
+        "@fsoa//:Fsoa.Fild.GuestState",
+        "@fsoa//:Fsoa.Fild.SymbolicProjection",
+        "@fsoa//:Fsoa.SymbolicRelation",
+    ],
+)
+
+# Full check: compile the challenge and run its artifact loader on a capture.
+# The receipt stays standalone JSON; no Lean source is generated.
+qemu_mupu_check_receipt(
+    name = "check_receipt",
+    checker = "CheckReceipt.lean",
+    problem = ":QemuMupuProblem",
+    executable_fp = "@ayxg//Ayxg/QfAbv:ExecutableFP",
+    native_car = "@ayxg//native/car:lean_runtime",
+    capture = _CAPTURE,
+    model = _MODEL,
+    library_cars = _LIBRARY_CARS,
+    receipt = ":generate_mupu",
+    out = "qemu-mupu-checked.txt",
+)
+
+filegroup(
+    name = "full_check",
+    srcs = [":QemuMupuProblem", ":check_receipt"],
+    visibility = ["//visibility:public"],
+)

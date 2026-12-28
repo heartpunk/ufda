@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:load.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:load.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/riscv-software-src/riscv-isa-sim/7d673bdd2582a39e39d128167c80d0e068124f5d/fesvr/htif.cc",
+        "schema:name": "fesvr/htif.cc",
+        "schema:sha256": "1a2d82c75bec747451e21c67ac9d52eeaabf212f6f163d52fd55c31385a10e5c",
+        "schema:isPartOf": {
+          "id": "https://github.com/riscv-software-src/riscv-isa-sim/tree/7d673bdd2582a39e39d128167c80d0e068124f5d",
+          "schema:version": "7d673bdd2582a39e39d128167c80d0e068124f5d"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 6494,
+          "end": 6757
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 6494,
+          "end": 6757
+        }
+      ],
+      "schema:sha256": "37abe12b031abb6d2387ae82ed30d1890b45771b0a6dfd75803a305d7afce0f0"
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749686",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15749686"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15750024",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15750024"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a:hart-load.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:tinyemu:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a:hart-load.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "urn:sha256:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+        "schema:name": "riscv_cpu.c",
+        "schema:sha256": "6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+        "schema:isPartOf": {
+          "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+          "schema:isBasedOn": [
+            {
+              "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+              "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+            },
+            {
+              "schema:name": "postPatch.sh",
+              "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+            }
+          ]
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 35874,
+          "end": 36687
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 35874,
+          "end": 36687
+        }
+      ],
+      "schema:sha256": "888ad6b09bf42ca66857f7f76f69e4ef48ae43422236fc606a79568b4ccbf440"
+    },
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:101472",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=101472"
+      }
+    },
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:101607",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=101607"
+      }
+    }
+  ]
+}

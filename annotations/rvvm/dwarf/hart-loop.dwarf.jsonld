@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:rvvm:47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089:hart-loop.source:dwarf:9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:rvvm:47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089:hart-loop.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/LekKit/RVVM/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089/src/cpu/riscv_hart.c",
+        "schema:name": "src/cpu/riscv_hart.c",
+        "schema:sha256": "54c76d043f06f918030bd644de97f006a1ed3159b460a99721f91ae7ebdbd972",
+        "schema:isPartOf": {
+          "id": "https://github.com/LekKit/RVVM/tree/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089",
+          "schema:version": "47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 13418,
+          "end": 14416
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 13418,
+          "end": 14416
+        }
+      ],
+      "schema:sha256": "70f3bf6c915bd544322abc19cc485209ec6141d09452749f5c0b79eecd625ad6"
+    },
+    {
+      "id": "urn:sha256:9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964:segment:3:offset:153509",
+      "type": "SpecificResource",
+      "source": "urn:sha256:9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=153509"
+      }
+    },
+    {
+      "id": "urn:sha256:9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964:segment:3:offset:153746",
+      "type": "SpecificResource",
+      "source": "urn:sha256:9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=153746"
+      }
+    }
+  ]
+}

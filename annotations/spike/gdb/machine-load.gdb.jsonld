@@ -1,0 +1,42 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:machine-load.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:machine-load.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749428",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15749428"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749556",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15749556"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749685",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15749685"
+      }
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"9b2abc0842730cbdec3fb512ed89265ad95b71150cb66c7c90daf4a05e10b674\",\"role\":\"machine-load\",\"probes\":[{\"target\":\"urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749428\",\"phase\":\"entry\",\"hart\":\"((typeof(machine_layout))$entry_rdi)->procs._M_impl._M_start[0]\"},{\"target\":\"urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749556\",\"phase\":\"machine-return\",\"hart\":\"((typeof(machine_layout))$entry_rdi)->procs._M_impl._M_start[0]\"},{\"target\":\"urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749685\",\"phase\":\"machine-return\",\"hart\":\"((typeof(machine_layout))$entry_rdi)->procs._M_impl._M_start[0]\"}],\"launch\":\"c6a899594b33d552f962a82da4af814de50cf37bab1b0cb2ae5b3a50ea8283f8\"}",
+    "id": "urn:sha256:bdeab793388c9e394c0e753edb37840a3dbc20a371e4805462efc2b00b829703"
+  }
+}

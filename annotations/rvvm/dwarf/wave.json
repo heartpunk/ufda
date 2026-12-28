@@ -1,0 +1,31 @@
+{
+  "id": "5f5c8631-9d0e-4ee9-8311-07bf92cf58b4",
+  "parent": "6f23565465040c0cb48f11b4b97a6223cc3aeea3",
+  "annotations": {
+    "annotations/rvvm/dwarf/hart-loop.dwarf.jsonld": {
+      "path": "annotations/rvvm/source/hart-loop.source.jsonld",
+      "revision": "9d478ecb2557fe6673dbcdaeda80f9213d501bec",
+      "sha256": "32a71302952bce2a0fe7c81fb1817b9544ce600ff434a2b065f5923c945cd252"
+    },
+    "annotations/rvvm/dwarf/hart-step.dwarf.jsonld": {
+      "path": "annotations/rvvm/source/hart-step.source.jsonld",
+      "revision": "9d478ecb2557fe6673dbcdaeda80f9213d501bec",
+      "sha256": "bcf4b477a3d5a500c17c4ca68f134ac7452f8e58951aa1a05f2e650096cbfd61"
+    },
+    "annotations/rvvm/dwarf/machine-load.dwarf.jsonld": {
+      "path": "annotations/rvvm/source/machine-load.source.jsonld",
+      "revision": "9d478ecb2557fe6673dbcdaeda80f9213d501bec",
+      "sha256": "30afb7a0c438dfaec1ec9acbbbd25b79c3a6a73510656bfdf9a7f7f226411f9c"
+    },
+    "annotations/rvvm/dwarf/machine-step.dwarf.jsonld": {
+      "path": "annotations/rvvm/source/machine-step.source.jsonld",
+      "revision": "9d478ecb2557fe6673dbcdaeda80f9213d501bec",
+      "sha256": "9addab0147c92f7ecaf3b8387797ce2e66b9e871ca4c60d85f00f04bd400f564"
+    },
+    "annotations/rvvm/dwarf/payload-load.dwarf.jsonld": {
+      "path": "annotations/rvvm/source/payload-load.source.jsonld",
+      "revision": "9d478ecb2557fe6673dbcdaeda80f9213d501bec",
+      "sha256": "dec9c9edba4317a8740bb564bd2efe355eb6783a09d7ef33efcdeb82de4e147b"
+    }
+  }
+}

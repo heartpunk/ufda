@@ -1,0 +1,24 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:e5276f97d65480d52f8f0d689234533a7556f445deb4a16491a73ffed1f82bb7:clock.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:tinyemu:e5276f97d65480d52f8f0d689234533a7556f445deb4a16491a73ffed1f82bb7:clock.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:2556",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=2556"
+      }
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"349ab5e5b61b97aeea1e72ed8c29c20cc9801dc9e13341c6864415aa8c1702c6\",\"role\":\"clock\",\"probes\":[{\"target\":\"urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:2556\",\"phase\":\"clock-store\",\"clockAfter\":\"*(unsigned int*)($rsp+0x90)\"}],\"launch\":\"1ba657eb635968714bcb13cfd28ddda34440360b742686325405bbb927127083\"}",
+    "id": "urn:sha256:05796583c123a825ca365320f09d67ba7d10f17eb8ac45be3bb0436a71a85d9d"
+  }
+}

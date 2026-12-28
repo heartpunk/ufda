@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-fast-batch.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "OS fast-batch alternative before prepare/execute/finalize. False falls through to per-cycle execution. True may mean an instruction-limit stop before any hart work. This is not one guest Step."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/Machine.cpp",
+      "schema:name": "src/core/Machine.cpp",
+      "schema:sha256": "f0a8a1a82979a07b1c6d6da61f3cfe57bfd4b570eb9c52be5639c539a14edf2e",
+      "schema:isPartOf": {
+        "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+        "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 56331,
+        "end": 57843
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 56331,
+        "end": 57843
+      }
+    ],
+    "schema:sha256": "c4380d66e1121776a8ed19bce9506b53f35b8b75c1c013d888cc17d0d82e6bbf"
+  }
+}

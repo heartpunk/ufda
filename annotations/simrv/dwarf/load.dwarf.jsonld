@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "body": {
+    "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:load.source",
+    "purpose": "linking"
+  },
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:load.source:dwarf:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+  "motivation": "linking",
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/MachineInit.cpp",
+        "schema:name": "src/core/MachineInit.cpp",
+        "schema:sha256": "962282e93e9c395588c46d42a93664a191c344e8a39504b0b3025fb7626b9a06",
+        "schema:isPartOf": {
+          "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+          "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 25157,
+          "end": 64635
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 25157,
+          "end": 64635
+        }
+      ],
+      "schema:sha256": "553327facac392b8e1e9dd12a4c9acd610b199a7cc727b8ecf80e6f98200a821"
+    },
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1477972",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1477972"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    },
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1478384",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1478384"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    }
+  ],
+  "type": "Annotation"
+}

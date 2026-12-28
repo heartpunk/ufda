@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.finalize.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Detailed OS machine-step finalization. Select the normal native return as the end of the prepared execution interval. Subsequent debugger/checkpoint/host-loop effects are outside this cut."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/Machine.cpp",
+      "schema:name": "src/core/Machine.cpp",
+      "schema:sha256": "f0a8a1a82979a07b1c6d6da61f3cfe57bfd4b570eb9c52be5639c539a14edf2e",
+      "schema:isPartOf": {
+        "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+        "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 38988,
+        "end": 39113
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 38988,
+        "end": 39113
+      }
+    ],
+    "schema:sha256": "a2e1103f0cb43a9653d1047ecf5413b61c6489c9e7cb44e07bc33ddf2ebada59"
+  }
+}

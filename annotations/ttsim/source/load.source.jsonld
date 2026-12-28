@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:ttsim:b2bae786d7ee76eca5a6a01dc6cdd01de54709a5:load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify one machine Load operation: stage bytes from a raw firmware, kernel, or DTB file into already allocated guest DRAM. This is not an ELF parser. The caller repeats this operation for each input and independently establishes boot state."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/tenstorrent/ttsim/b2bae786d7ee76eca5a6a01dc6cdd01de54709a5/src/main.cpp",
+      "schema:name": "src/main.cpp",
+      "schema:sha256": "177d43ad99809dfec5ce92627e121bd3cf75425f0c7a020f5795a521a61b8141",
+      "schema:isPartOf": {
+        "id": "https://github.com/tenstorrent/ttsim/tree/b2bae786d7ee76eca5a6a01dc6cdd01de54709a5",
+        "schema:version": "b2bae786d7ee76eca5a6a01dc6cdd01de54709a5"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 1049,
+        "end": 1872
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 1049,
+        "end": 1872
+      }
+    ],
+    "schema:sha256": "0f7e46c8a324b6802e7e2514c4778594998b80008e8cb6739365b2548cf27e31"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "inputs": {
+    "image": "4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+    "wrapped/fw.elf": "8d431be5a3a3b4da205367c01da6193b41a191f7c1d32c665d5e716469f424a5",
+    "layout.o": "21455f6cfc91f35496083eca2e1138e116a59f0288e901e61beeb8f191965e7f",
+    "build/insn_list.h": "d076e388f227bc76e9bb95021714e54c94fa5bd5dcf20fc14bb88f2d58a696c6",
+    "build/config.h": "87422b70665b34894c7c8dbc1d6c3e457c4a255c6aabd4239354664024d4dfc7"
+  },
+  "args": [
+    "-p1",
+    "-m256",
+    "wrapped/fw.elf"
+  ],
+  "gdb": "/nix/store/0fd5z7d670rha689974havry8vwn7hp5-gdb-17.2/bin/gdb",
+  "gdbSha256": "6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593",
+  "fixtureSha256": "6e46dcf9f4f784bcc206dc99c251e60f4f9afedd68407b9bfacb27f9686fec06",
+  "context": "ufda@14e3a28b7554050167029ef9ccf0b86844bf0609:Ufda.RV64.scalar",
+  "bindings": {
+    "machine-step": "0a0d59a0-b095-48bd-94f5-01ae7ca3cf71",
+    "load": "ba53f046-d83f-4dca-b5d8-527c095460e8",
+    "machine-load": "eabddcea-b7ad-496b-ab4f-ffc9d38a26ac",
+    "step": "ef9da5ca-0ff8-4b4a-af0f-7d60c98cfe1e"
+  },
+  "limits": {},
+  "interpretation": "Raw scalar values retain GDB type and bit width. x0 is a separate storage check. XLEN is in bits. No CSR masks or side-effecting reads. A host stop makes no claim of guest retirement.",
+  "supplement": "Provisional C++ type information from layout.sh with source at the DWARF predecessor revision and these generated headers.",
+  "dtc": "/nix/store/74jhgsdcy9h48bx7jb5rs347bs1y0w9l-dtc-1.7.2/bin/dtc",
+  "dtcSha256": "93b4614782b83d6132e212588f9bd8a3442789dd6c0d3e715c19b1e6fefeed38",
+  "softfloat": "afdc157e71f0d97508301ac0965defead49c679b",
+  "until": [
+    [
+      "machine-step",
+      "machine-return",
+      1
+    ]
+  ],
+  "expressions": {
+    "pc": "$hart->state.pc",
+    "x1": "$hart->state.XPR.data[1]",
+    "x2": "$hart->state.XPR.data[2]",
+    "x3": "$hart->state.XPR.data[3]",
+    "x4": "$hart->state.XPR.data[4]",
+    "x5": "$hart->state.XPR.data[5]",
+    "x6": "$hart->state.XPR.data[6]",
+    "x7": "$hart->state.XPR.data[7]",
+    "x8": "$hart->state.XPR.data[8]",
+    "x9": "$hart->state.XPR.data[9]",
+    "x10": "$hart->state.XPR.data[10]",
+    "x11": "$hart->state.XPR.data[11]",
+    "x12": "$hart->state.XPR.data[12]",
+    "x13": "$hart->state.XPR.data[13]",
+    "x14": "$hart->state.XPR.data[14]",
+    "x15": "$hart->state.XPR.data[15]",
+    "x16": "$hart->state.XPR.data[16]",
+    "x17": "$hart->state.XPR.data[17]",
+    "x18": "$hart->state.XPR.data[18]",
+    "x19": "$hart->state.XPR.data[19]",
+    "x20": "$hart->state.XPR.data[20]",
+    "x21": "$hart->state.XPR.data[21]",
+    "x22": "$hart->state.XPR.data[22]",
+    "x23": "$hart->state.XPR.data[23]",
+    "x24": "$hart->state.XPR.data[24]",
+    "x25": "$hart->state.XPR.data[25]",
+    "x26": "$hart->state.XPR.data[26]",
+    "x27": "$hart->state.XPR.data[27]",
+    "x28": "$hart->state.XPR.data[28]",
+    "x29": "$hart->state.XPR.data[29]",
+    "x30": "$hart->state.XPR.data[30]",
+    "x31": "$hart->state.XPR.data[31]",
+    "xlenBits": "$hart->xlen",
+    "priv": "$hart->state.prv",
+    "mepc": "((typeof(epc_layout))$hart->state.mepc._M_ptr)->val",
+    "mcause": "((typeof(cause_layout))$hart->state.mcause._M_ptr)->val",
+    "mtvec": "((typeof(tvec_layout))$hart->state.mtvec._M_ptr)->val",
+    "mstatus": "$hart->state.mstatus._M_ptr->val",
+    "x0": "$hart->state.XPR.data[0]"
+  },
+  "privilegeEncoding": {
+    "0": 0,
+    "1": 1,
+    "3": 3
+  },
+  "requiredEntries": [
+    "load",
+    "machine-load",
+    "machine-step",
+    "step"
+  ]
+}

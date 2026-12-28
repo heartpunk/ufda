@@ -1,0 +1,95 @@
+{
+  "inputs": {
+    "image": "490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252",
+    "guest/fw_payload.bin": "4035b5fbfa1590231b51053a27e4bf294b457a02f00e161745370fc63b1b9859",
+    "tt/board.dtb": "961e0071bc07ee67dfc6591fe063cd804210336960589d34fcf3beeafdab231a"
+  },
+  "args": [
+    "--harts",
+    "1",
+    "-i",
+    "--entry",
+    "0x80000000",
+    "--set-reg",
+    "a0",
+    "0",
+    "--set-reg",
+    "a1",
+    "0x88800000",
+    "--load-bin",
+    "guest/fw_payload.bin",
+    "0x80000000",
+    "--load-bin",
+    "tt/board.dtb",
+    "0x88800000"
+  ],
+  "gdb": "/nix/store/0fd5z7d670rha689974havry8vwn7hp5-gdb-17.2/bin/gdb",
+  "gdbSha256": "6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593",
+  "fixtureSha256": "6e46dcf9f4f784bcc206dc99c251e60f4f9afedd68407b9bfacb27f9686fec06",
+  "context": "ufda@14e3a28b7554050167029ef9ccf0b86844bf0609:Ufda.RV64.scalar",
+  "bindings": {
+    "reset": "7ad0cd52-1406-4dd4-927d-36036b0a5c36",
+    "step": "9e4a94d1-8c2b-4a77-a3d5-ee53ef497c98",
+    "load": "ce077070-1707-4431-8c4a-0e2a60eb7d6a"
+  },
+  "limits": {},
+  "interpretation": "Raw scalar values retain GDB type and bit width. x0 is a separate storage check. XLEN is in bits. No CSR masks or side-effecting reads. A host stop makes no claim of guest retirement.",
+  "until": [
+    [
+      "step",
+      "machine-return",
+      1
+    ]
+  ],
+  "expressions": {
+    "pc": "$hart->pc",
+    "x1": "$hart->x_regs[1]",
+    "x2": "$hart->x_regs[2]",
+    "x3": "$hart->x_regs[3]",
+    "x4": "$hart->x_regs[4]",
+    "x5": "$hart->x_regs[5]",
+    "x6": "$hart->x_regs[6]",
+    "x7": "$hart->x_regs[7]",
+    "x8": "$hart->x_regs[8]",
+    "x9": "$hart->x_regs[9]",
+    "x10": "$hart->x_regs[10]",
+    "x11": "$hart->x_regs[11]",
+    "x12": "$hart->x_regs[12]",
+    "x13": "$hart->x_regs[13]",
+    "x14": "$hart->x_regs[14]",
+    "x15": "$hart->x_regs[15]",
+    "x16": "$hart->x_regs[16]",
+    "x17": "$hart->x_regs[17]",
+    "x18": "$hart->x_regs[18]",
+    "x19": "$hart->x_regs[19]",
+    "x20": "$hart->x_regs[20]",
+    "x21": "$hart->x_regs[21]",
+    "x22": "$hart->x_regs[22]",
+    "x23": "$hart->x_regs[23]",
+    "x24": "$hart->x_regs[24]",
+    "x25": "$hart->x_regs[25]",
+    "x26": "$hart->x_regs[26]",
+    "x27": "$hart->x_regs[27]",
+    "x28": "$hart->x_regs[28]",
+    "x29": "$hart->x_regs[29]",
+    "x30": "$hart->x_regs[30]",
+    "x31": "$hart->x_regs[31]",
+    "xlenBits": "sizeof($hart->pc)*8",
+    "priv": "$hart->priv",
+    "mepc": "$hart->mepc",
+    "mcause": "$hart->mcause",
+    "mtvec": "$hart->mtvec",
+    "mstatus": "$hart->mstatus",
+    "x0": "$hart->x_regs[0]"
+  },
+  "privilegeEncoding": {
+    "0": 0,
+    "1": 1,
+    "3": 3
+  },
+  "requiredEntries": [
+    "load",
+    "reset",
+    "step"
+  ]
+}

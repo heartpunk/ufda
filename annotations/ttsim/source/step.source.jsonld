@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:ttsim:b2bae786d7ee76eca5a6a01dc6cdd01de54709a5:step.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify a machine scheduler run boundary. The routine chooses a hart, pumps UART and interrupt events, then fetches, decodes and executes with separate pending trap and WFI paths. max_insns is a cumulative budget; a native function return is not necessarily one retired instruction."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/tenstorrent/ttsim/b2bae786d7ee76eca5a6a01dc6cdd01de54709a5/src/rv64_system.cpp",
+      "schema:name": "src/rv64_system.cpp",
+      "schema:sha256": "e45067ed6f3ccbbda4049336cbbb5c40fd101d708385777d66bcc3a2444bf4a3",
+      "schema:isPartOf": {
+        "id": "https://github.com/tenstorrent/ttsim/tree/b2bae786d7ee76eca5a6a01dc6cdd01de54709a5",
+        "schema:version": "b2bae786d7ee76eca5a6a01dc6cdd01de54709a5"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 136278,
+        "end": 140718
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 136278,
+        "end": 140718
+      }
+    ],
+    "schema:sha256": "f8bcba0d36e78907f0a4d2ad934013f58f783b22d7824626c727ab416bf4f120"
+  }
+}

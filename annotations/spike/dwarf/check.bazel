@@ -1,0 +1,27 @@
+genrule(
+    name = "bind",
+    srcs = glob(["*.source.jsonld", "*.cc"]) + ["source.txt", "pilot.py", "spike"],
+    outs = ["bindings.jsonl", "evidence.txt"],
+    cmd = """
+      set -euo pipefail
+      tail -7 source.txt | sha256sum -c >&2
+      echo '4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90  spike' | sha256sum -c >&2
+      echo '941f72ac2bd31676c070b3652abba7350480c90986d0dae2a51ad8f839edc50a  pilot.py' | sha256sum -c >&2
+      llvm=/nix/store/19bnwrkj363vlbi4l02i6bs33xyvimql-llvm-21.1.8/bin
+      # Use the checked Git blobs in the sandbox. Keep the pilot's DWARF and ELF logic.
+      sed '/^    if revision != tool/,/^    quote = /c\\    source = Path(Path(path).name).read_bytes(); quote = target["selector"]["exact"].encode()' pilot.py > bind.py
+      for k in load machine-load machine-step step; do
+        /nix/store/1wbgna3xlprfllr1ysgpy9xiz0rxzglz-python3-3.12.15/bin/python3 bind.py . spike "$$llvm" "$$k.source" | /etc/profiles/per-user/heartpunk/bin/jq -c .
+      done > $(@D)/bindings.jsonl
+      {
+        sha256sum $(SRCS)
+        "$$llvm"/llvm-readelf -l spike
+        for sym in _ZN6htif_t12load_programEv _ZN6htif_t5startEv _ZN5sim_t4stepEm _ZN11processor_t4stepEm; do
+          "$$llvm"/llvm-dwarfdump --name="$$sym" spike
+          "$$llvm"/llvm-objdump -d --disassemble-symbols="$$sym" spike | grep -E '>:|[[:space:]]retq?|call.*(_ZN6htif_t12load_programEv|_ZN11processor_t4stepEm)'
+        done
+        start=$$("$$llvm"/llvm-nm spike | awk '$$3=="_ZN6htif_t5startEv" {print $$1}')
+        "$$llvm"/llvm-dwarfdump --lookup=0x"$$start" spike
+      } > $(@D)/evidence.txt
+    """,
+)

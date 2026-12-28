@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:load.source:dwarf:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:load.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/tommythorn/simmerv/7535ff31d46ad26b8ed50b3f8f70588949a868ba/src/lib.rs",
+        "schema:name": "src/lib.rs",
+        "schema:sha256": "8e5cdf9ae62b60684789f0085a6565779d1b854e6c9247d8a662392acdfc1ef8",
+        "schema:isPartOf": {
+          "id": "https://github.com/tommythorn/simmerv/tree/7535ff31d46ad26b8ed50b3f8f70588949a868ba",
+          "schema:version": "7535ff31d46ad26b8ed50b3f8f70588949a868ba"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 38511,
+          "end": 44162
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 38529,
+          "end": 44180
+        }
+      ],
+      "schema:sha256": "34921c9aec22f13129cc09bd0aab8d3d72f5e4958a9531381ed44b4ffa34099f"
+    },
+    {
+      "id": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294:segment:3:offset:2152576",
+      "type": "SpecificResource",
+      "source": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=2152576"
+      }
+    },
+    {
+      "id": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294:segment:3:offset:2155427",
+      "type": "SpecificResource",
+      "source": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=2155427"
+      }
+    }
+  ]
+}

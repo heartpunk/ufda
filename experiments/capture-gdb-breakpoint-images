@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+if [[ $# != 4 ]]; then
+  printf 'usage: %s GDB GDB_DEBUG_DIR FIXTURE_ROOT OUTPUT_DIR\n' "$0" >&2
+  exit 2
+fi
+gdb=$(realpath "$1"); debug=$(realpath "$2"); fixtures=$(realpath "$3")
+out=$(realpath -m "$4"); driver=$(realpath "$(dirname "$0")/capture-gdb-breakpoint-images.py")
+for p in "$gdb" "$debug" "$fixtures" "$out" "$driver"; do
+  [[ "$p" != *[[:space:]]* ]] || { echo "GDB script path must not contain whitespace: $p" >&2; exit 2; }
+done
+mkdir "$out"
+mkdir "$out/home" "$out/load" "$out/step"
+pids=()
+for mode in load step; do
+  fixture="$fixtures/$mode-final"
+  cat > "$out/$mode/outer.gdb" <<GDB
+set confirm off
+set pagination off
+maint set worker-threads 0
+set debuginfod enabled off
+set auto-load off
+set disable-randomization off
+set debug-file-directory $debug
+file $gdb
+set args -nx -nh --batch -iex "maint set worker-threads 0" -x $fixture/setup.gdb -x $fixture/monitor.gdb
+set follow-fork-mode parent
+set detach-on-fork on
+handle SIGCHLD nostop noprint pass
+source $driver
+run
+GDB
+  env -i HOME="$out/home" PATH="$PATH" LC_ALL=C UFDA_IMAGE_ROOT="$out/$mode" \
+    UFDA_IMAGE_FIXTURE="$fixture" timeout -k 10s 200s "$gdb" -nx -nh -batch \
+    -x "$out/$mode/outer.gdb" > "$out/$mode/capture.log" 2>&1 &
+  pids+=("$!")
+done
+rc=0
+for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+for mode in load step; do
+  expected=$(grep -c '^# project condition ' "$fixtures/$mode-final/monitor.gdb")
+  actual=$(grep -c '^IMAGE_SAVED ' "$out/$mode/capture.log" || true)
+  printf '%s: %s of %s breakpoint images in %s\n' "$mode" "$actual" "$expected" "$out/$mode"
+  [[ "$actual" == "$expected" ]] || rc=1
+done
+exit "$rc"

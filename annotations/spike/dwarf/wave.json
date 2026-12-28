@@ -1,0 +1,26 @@
+{
+  "id": "a093d4da-f35b-4bd8-8f88-90ead52839c3",
+  "parent": "14c6254ce18b46b1b0a7249e9ce883d2cb685b48",
+  "annotations": {
+    "annotations/spike/dwarf/load.dwarf.jsonld": {
+      "path": "annotations/spike/source/load.source.jsonld",
+      "revision": "8a771933d2d80667c98a821956ce1cf735bc41d2",
+      "sha256": "7b4066ac80be0d9e71579b77c047b20229af3125e7e8b03c80ead78b26af922d"
+    },
+    "annotations/spike/dwarf/machine-load.dwarf.jsonld": {
+      "path": "annotations/spike/source/machine-load.source.jsonld",
+      "revision": "8a771933d2d80667c98a821956ce1cf735bc41d2",
+      "sha256": "1982ce48b2b10feb32cefc48fe3ba898571f5f8540eb2c38670a517cd7f3f04f"
+    },
+    "annotations/spike/dwarf/machine-step.dwarf.jsonld": {
+      "path": "annotations/spike/source/machine-step.source.jsonld",
+      "revision": "8a771933d2d80667c98a821956ce1cf735bc41d2",
+      "sha256": "6831f8bb0618d0e105bf17ffcca255a5da66a384226a815f9aa1aa6185b40960"
+    },
+    "annotations/spike/dwarf/step.dwarf.jsonld": {
+      "path": "annotations/spike/source/step.source.jsonld",
+      "revision": "8a771933d2d80667c98a821956ce1cf735bc41d2",
+      "sha256": "76841dbb3496c0a08af24b09fe8bb8b02ec12d37a65126c3588ad40e6bbe156c"
+    }
+  }
+}

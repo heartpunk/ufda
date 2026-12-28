@@ -1,0 +1,80 @@
+{
+  "inputs": {
+    "image": "29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+    "guest/fw_payload.bin": "4035b5fbfa1590231b51053a27e4bf294b457a02f00e161745370fc63b1b9859"
+  },
+  "args": [
+    "-m",
+    "256",
+    "guest/fw_payload.bin,0x80000000"
+  ],
+  "gdb": "/nix/store/0fd5z7d670rha689974havry8vwn7hp5-gdb-17.2/bin/gdb",
+  "gdbSha256": "6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593",
+  "fixtureSha256": "6e46dcf9f4f784bcc206dc99c251e60f4f9afedd68407b9bfacb27f9686fec06",
+  "context": "ufda@14e3a28b7554050167029ef9ccf0b86844bf0609:Ufda.RV64.scalar",
+  "bindings": {
+    "load": "0c38f2ce-0e96-40e4-8344-2c5f36b97201",
+    "machine-step": "19339666-dff7-4f98-a69a-ebb6d3edc532",
+    "hart-step": "faff6fae-94cd-4a5e-a364-0577f69ed2bd"
+  },
+  "limits": {},
+  "interpretation": "Raw scalar values retain GDB type and bit width. x0 is a separate storage check. XLEN is in bits. No CSR masks or side-effecting reads. A host stop makes no claim of guest retirement.",
+  "until": [
+    [
+      "machine-step",
+      "machine-return",
+      1
+    ]
+  ],
+  "expressions": {
+    "pc": "$hart->pc",
+    "x1": "$hart->rf[1]",
+    "x2": "$hart->rf[2]",
+    "x3": "$hart->rf[3]",
+    "x4": "$hart->rf[4]",
+    "x5": "$hart->rf[5]",
+    "x6": "$hart->rf[6]",
+    "x7": "$hart->rf[7]",
+    "x8": "$hart->rf[8]",
+    "x9": "$hart->rf[9]",
+    "x10": "$hart->rf[10]",
+    "x11": "$hart->rf[11]",
+    "x12": "$hart->rf[12]",
+    "x13": "$hart->rf[13]",
+    "x14": "$hart->rf[14]",
+    "x15": "$hart->rf[15]",
+    "x16": "$hart->rf[16]",
+    "x17": "$hart->rf[17]",
+    "x18": "$hart->rf[18]",
+    "x19": "$hart->rf[19]",
+    "x20": "$hart->rf[20]",
+    "x21": "$hart->rf[21]",
+    "x22": "$hart->rf[22]",
+    "x23": "$hart->rf[23]",
+    "x24": "$hart->rf[24]",
+    "x25": "$hart->rf[25]",
+    "x26": "$hart->rf[26]",
+    "x27": "$hart->rf[27]",
+    "x28": "$hart->rf[28]",
+    "x29": "$hart->rf[29]",
+    "x30": "$hart->rf[30]",
+    "x31": "$hart->rf[31]",
+    "xlenBits": "sizeof($hart->pc)*8",
+    "priv": "$hart->mmu.prv",
+    "mepc": "$hart->csr.mepc",
+    "mcause": "$hart->csr.mcause",
+    "mtvec": "$hart->csr.mtvec",
+    "mstatus": "$hart->mmu.mstatus",
+    "x0": "$hart->rf[0]"
+  },
+  "privilegeEncoding": {
+    "0": 0,
+    "1": 1,
+    "2": 3
+  },
+  "requiredEntries": [
+    "hart-step",
+    "load",
+    "machine-step"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify firmware/payload image Load, in an initialized emulator. This routine writes image bytes or ELF loadable segments and records the extent in emulator state. Success returns the raw load address or the relocated ELF entry point. Initrd and final device-tree placement are separate, not implied by success here."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/tommythorn/simmerv/7535ff31d46ad26b8ed50b3f8f70588949a868ba/src/lib.rs",
+      "schema:name": "src/lib.rs",
+      "schema:sha256": "8e5cdf9ae62b60684789f0085a6565779d1b854e6c9247d8a662392acdfc1ef8",
+      "schema:isPartOf": {
+        "id": "https://github.com/tommythorn/simmerv/tree/7535ff31d46ad26b8ed50b3f8f70588949a868ba",
+        "schema:version": "7535ff31d46ad26b8ed50b3f8f70588949a868ba"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 38511,
+        "end": 44162
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 38529,
+        "end": 44180
+      }
+    ],
+    "schema:sha256": "34921c9aec22f13129cc09bd0aab8d3d72f5e4958a9531381ed44b4ffa34099f"
+  }
+}

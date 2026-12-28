@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Compose the existing component Nix environments; execute Bazel only at UFDA.
+set -euo pipefail
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+root=$(dirname "$here")
+(($# > 0)) || { echo 'Usage: ./suite-bazel COMMAND [ARGS...]' >&2; exit 2; }
+command=$1; shift
+for component in equanimity wruh ifrl ayxg; do
+  [[ -f "$root/$component/flake.nix" ]] || {
+    echo "Missing sibling checkout: $component" >&2
+    exit 2
+  }
+done
+common=(--no-write-lock-file
+  --override-input ifrl "git+file://$root/ifrl"
+  --override-input ayxg "git+file://$root/ayxg"
+  --override-input ayxg/ifrl "git+file://$root/ifrl")
+exec nix develop "${common[@]}" "$root/equanimity" --command \
+  nix develop "${common[@]}" --override-input equanimity "git+file://$root/equanimity" "$root/wruh" --command bash -c '
+    root=$1; command=$2; shift 2
+    cd "$root/ufda"
+    # Register the shared IFRL interpreter for IXYK, not a second Python.
+    export IXYK_NIX_PYTHON_RUNTIME="${IFRL_ANGR_ENVIRONMENT:?missing shared IFRL runtime}"
+    export AYXG_NIX_LIBSTDCXX_ROOT="${GHOT_NIX_LIBSTDCXX_ROOT:?missing shared C++ runtime}"
+    exec bazel "$command" --lockfile_mode=off "$@"
+  ' bash "$root" "$command" "$@"

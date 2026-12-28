@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.prepare.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Detailed OS machine-step preparation. This cut begins the prepare/execute/finalize sequence in Machine::run; external network/input service precedes it. Fixed one hart; fast batching not admitted for this first check."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/Machine.cpp",
+      "schema:name": "src/core/Machine.cpp",
+      "schema:sha256": "f0a8a1a82979a07b1c6d6da61f3cfe57bfd4b570eb9c52be5639c539a14edf2e",
+      "schema:isPartOf": {
+        "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+        "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 30714,
+        "end": 30837
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 30714,
+        "end": 30837
+      }
+    ],
+    "schema:sha256": "a243fb17b1172bc58b9aea15403218e8c0b528f15b6c622a11ab16695d299280"
+  }
+}

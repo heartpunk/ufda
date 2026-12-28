@@ -1,0 +1,22 @@
+load("//experiments/qemu_live:worker.bzl", "QEMU_CAPTURE_WORKER")
+load("@equanimity//tools/qemu-gdb-monitor:live_capture.bzl", "qemu_live_capture")
+
+[
+    qemu_live_capture(
+        name = name,
+        case = case,
+        exec_properties = QEMU_CAPTURE_WORKER,
+        dwarf = "@wruh//qemu:debug_info",
+        firmware = "@wruh//qemu:firmware",
+        gdb = "@wruh//qemu:gdb",
+        monitor = "@equanimity//tools/qemu-gdb-monitor:capture",
+        qemu = "@wruh//qemu:elf",
+        tags = ["manual"],
+        visibility = ["//visibility:public"],
+    )
+    for name, case in [
+        ("capture", "normal"),
+        ("capture_trap", "trap"),
+        ("capture_load_error", "load-error"),
+    ]
+]

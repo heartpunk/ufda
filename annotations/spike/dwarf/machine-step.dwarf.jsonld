@@ -1,0 +1,64 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:machine-step.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:machine-step.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/riscv-software-src/riscv-isa-sim/7d673bdd2582a39e39d128167c80d0e068124f5d/riscv/sim.cc",
+        "schema:name": "riscv/sim.cc",
+        "schema:sha256": "16bf4ad7a23c8c8ad596ea18707ba87edd548b4e2a73a392104d10a65fe360c3",
+        "schema:isPartOf": {
+          "id": "https://github.com/riscv-software-src/riscv-isa-sim/tree/7d673bdd2582a39e39d128167c80d0e068124f5d",
+          "schema:version": "7d673bdd2582a39e39d128167c80d0e068124f5d"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 13041,
+          "end": 13618
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 13041,
+          "end": 13618
+        }
+      ],
+      "schema:sha256": "0e05f9f6877deeafa9b8f2e0751784295640c16d46a77856fce7c45829113dce"
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:419196",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=419196"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:419533",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=419533"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:419534",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=419534"
+      }
+    }
+  ]
+}

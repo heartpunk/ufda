@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:rvvm:47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089:machine-step.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Machine Step candidate: poll timers, preempt as configured, update MMIO devices and handle reset/power transitions (or return when eventloop mode changes). In the threaded build this is the board/event lane of Step, not the complete machine transition; harts run concurrently. Pair with the hart-step cut under an explicit scheduler/event policy."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/LekKit/RVVM/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089/src/core/rvvm.c",
+      "schema:name": "src/core/rvvm.c",
+      "schema:sha256": "35ba52f1f9d799c3b5f9f14d538885ffc613f4c29f2208e6f7fedbc3c3aa0bbd",
+      "schema:isPartOf": {
+        "id": "https://github.com/LekKit/RVVM/tree/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089",
+        "schema:version": "47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 12226,
+        "end": 14536
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 12226,
+        "end": 14537
+      }
+    ],
+    "schema:sha256": "682a7ab6157a84163c5969aedb46cc9c12d714be4fd7234466e364c82689d941"
+  }
+}

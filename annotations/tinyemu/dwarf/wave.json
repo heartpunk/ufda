@@ -1,0 +1,36 @@
+{
+  "id": "67e6c374-1cc3-4c8f-81ec-cab0936d7bfd",
+  "parent": "9ff9df0d3e9245d31f479065812bd02898f53937",
+  "annotations": {
+    "annotations/tinyemu/dwarf/clock.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/clock.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "64606a49f46b2e70b5d23b1aa43f686bec0c78aec0bc3b8af39d2705adc8212d"
+    },
+    "annotations/tinyemu/dwarf/dispatch.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/dispatch.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "a55d5eef6100a90e309ef21633d2b91e18c18a160573f9fd66e2e027145e94ba"
+    },
+    "annotations/tinyemu/dwarf/hart-load.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/hart-load.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "8c7add79ef52e0a67dfc06c6d1f519a59ceba6c99b3585be204955178b016761"
+    },
+    "annotations/tinyemu/dwarf/hart-step.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/hart-step.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "c39b2be09cddd1aecd0c5e6b397e474e452d50d969c25968923abe56d362b779"
+    },
+    "annotations/tinyemu/dwarf/machine-load.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/machine-load.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "cc5bc23bcb6dfc41a1544f9dd9af037371389459c7b634f373c10daedebcebf8"
+    },
+    "annotations/tinyemu/dwarf/machine-step.dwarf.jsonld": {
+      "path": "annotations/tinyemu/source/machine-step.source.jsonld",
+      "revision": "c5f001f5183343f8d049841a157036ed6d189f9f",
+      "sha256": "4b1b435ac0cb8b9f2dc89c35f6849e15b18656528bb37fed4d84536dc4631504"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a:hart-step.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Proposed hart Step. Loops by current XLEN while budget remains and the hart is awake. The patched CSR reader supplies zero machine IDs and a privilege-gated time read through the machine. Return does not establish retirement."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+      "schema:name": "riscv_cpu.c",
+      "schema:sha256": "6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 34410,
+        "end": 35138
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 34410,
+        "end": 35138
+      }
+    ],
+    "schema:sha256": "5f1840c444c23c13877e7e308bf7f307870ba03dbd00a36558caf2e4f76711b9"
+  }
+}

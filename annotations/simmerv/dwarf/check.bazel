@@ -1,0 +1,12 @@
+genrule(
+    name = "bind",
+    srcs = glob(["*.source.jsonld", "src/*.rs"]) + ["simmerv-cli", "receipt.txt", "bind.py"],
+    outs = ["bindings.jsonl", "evidence.txt"],
+    cmd = """
+      set -eu
+      tail -5 receipt.txt | sed -E 's@  (cpu|lib).rs@  src/\\1.rs@' | sha256sum -c >&2
+      llvm=/nix/store/19bnwrkj363vlbi4l02i6bs33xyvimql-llvm-21.1.8/bin
+      sha256sum $(SRCS) > $(@D)/evidence.txt
+      /nix/store/1wbgna3xlprfllr1ysgpy9xiz0rxzglz-python3-3.12.15/bin/python3 bind.py "$$llvm" > $(@D)/bindings.jsonl 2>> $(@D)/evidence.txt || { tail -20 $(@D)/evidence.txt >&2; exit 1; }
+    """,
+)

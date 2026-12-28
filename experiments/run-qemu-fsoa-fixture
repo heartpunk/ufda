@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
+artifacts="${UFDA_ARTIFACTS:?set UFDA_ARTIFACTS to the prepared Lean runtime directory}"
+data="$repo/experiments/qemu-fsoa"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+export UFDA_FSOA_DATA="$data"
+export UFDA_FSOA_OBSERVATIONS="$data/observations.json"
+if (( $# )); then
+  export UFDA_FSOA_CAPTURE="$1"
+  : "${UFDA_FSOA_INDEX:?set UFDA_FSOA_INDEX to the private paired-stop index}"
+  export UFDA_FSOA_QEMU="$artifacts/artifacts/qemu-system-x86_64-10.2.4.elf"
+  export UFDA_FSOA_OBSERVATIONS="$tmp/stopped-memory.json"
+  "${UFDA_GDB:-gdb}" \
+    -nx -nh --batch -iex 'maint set worker-threads 0' -ex 'set auto-load off' \
+    -ex 'set debuginfod enabled off' -ex "source $data/read-stopped-memory.py"
+fi
+export LEAN_PATH=$(printf '%s:' "$(cat "$artifacts/lean-artifacts-root")"/*)
+cd "${UFDA_EXECROOT:-$repo}"
+/nix/store/k1ldwi04jfaj1sn0p580lj0yhhdwngwx-lean/bin/lean \
+  --setup="$artifacts/GdbProjectionStep15k.run.setup.json" \
+  --load-dynlib="$artifacts/libufda-native-reader.so" \
+  --run "$repo/experiments/QemuFsoaFixture.lean" "$data/mappings.car" "$UFDA_FSOA_OBSERVATIONS"

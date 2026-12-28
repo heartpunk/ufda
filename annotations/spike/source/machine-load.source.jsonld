@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:machine-load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Classify the machine's payload-and-reset Load phase after board construction. With a non-none firmware ELF, enter with configured RAM, devices and any preloaded initrd, load the firmware via HTIF and dispatch reset to sim_t. Normal return is the post-reset handoff, not a claim that Linux booted. CLI memory allocation and initrd staging precede this cut."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/riscv-software-src/riscv-isa-sim/7d673bdd2582a39e39d128167c80d0e068124f5d/fesvr/htif.cc",
+      "schema:name": "fesvr/htif.cc",
+      "schema:sha256": "1a2d82c75bec747451e21c67ac9d52eeaabf212f6f163d52fd55c31385a10e5c",
+      "schema:isPartOf": {
+        "id": "https://github.com/riscv-software-src/riscv-isa-sim/tree/7d673bdd2582a39e39d128167c80d0e068124f5d",
+        "schema:version": "7d673bdd2582a39e39d128167c80d0e068124f5d"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 2089,
+        "end": 2525
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 2089,
+        "end": 2525
+      }
+    ],
+    "schema:sha256": "22e59ef97d5dc1201626f48546094de018f7ea08ae78e4df71b110903336146a"
+  }
+}

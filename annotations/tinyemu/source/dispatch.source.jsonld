@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:4ddbf6ba07cda4649977cd81ec6cbcadedff9741480acd2876fdaa5eb70e5a61:dispatch.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Inner execution loop for the current XLEN. A pending interrupt can consume a cycle before opcode dispatch. A budget of one alone cannot certify a retired instruction."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:4ddbf6ba07cda4649977cd81ec6cbcadedff9741480acd2876fdaa5eb70e5a61",
+      "schema:name": "riscv_cpu_template.h",
+      "schema:sha256": "4ddbf6ba07cda4649977cd81ec6cbcadedff9741480acd2876fdaa5eb70e5a61",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 5275,
+        "end": 62692
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 5275,
+        "end": 62692
+      }
+    ],
+    "schema:sha256": "68b6b60fc6f3811c7c6277dd9797c1e272453a84e3144ceb4fc307330ad78855"
+  }
+}
