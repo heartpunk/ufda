@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "not_applicable": "UFDA has shell tests and a Lean smoke check but no Python implementation or Python tests."
+}
