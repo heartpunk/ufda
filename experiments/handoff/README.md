@@ -1,8 +1,23 @@
 # Concrete/symbolic handoffs
 
-This source review covers the six Lean modules in this directory. The Bazel commands below describe the research workspace. The public build still needs AYXG, FSOA, MUPU and their pinned dependencies.
+Run the Lean CI check from the repository root with
+`nix develop .#ci --command bash .ci/lean.sh`. The shell supplies Bazel,
+Lean and the pinned IFRL rules. The script selects the handoff modules
+explicitly alongside the existing tests.
 
-`bazel build //experiments/handoff:RideauAyxg` checks the scratch experiment against the workspace AYXG module.
+The full check is pending public dependencies. MUPU's `LayerOneSketch`
+needs UTEM's `Reference.NativeCar` and AYXG's symbolic first exits.
+This blocks `GdbAyxg` and its consumers. To check the independent modules
+inside `nix develop .#ci`, run
+
+```bash
+bazel build --lockfile_mode=off --override_module=ifrl="$IFRL_ROOT" \
+  //experiments/handoff:{RideauAyxg,SoteriaBoundary,DhyveDirector,S2eConsistency}
+```
+
+The individual labels below use the same IFRL override.
+
+`bazel build //experiments/handoff:RideauAyxg` checks the scratch experiment against AYXG.
 
 Rideau, *Reconciling Semantics and Reflection*, draft 7, §§4.2.1, 4.2.3 and 4.2.7: an interpretation is defined on observable cuts, maps arrows between them, and preserves composition. Realizing an abstract arrow and stabilizing an interrupted concrete run are separate obligations.
 

@@ -2,7 +2,7 @@
 
 This draft defines which readings a reviewer can compare across RV64 implementations. [RV64Observations.lean](RV64Observations.lean) specifies the fields and checks how already projected expressions assemble into a symbolic view.
 
-The Lean file requires the UFDA handoff module `ToolCoordinates` and FSOA's `Fsoa.SymbolicRelation`. The public base does not yet include that build. This document and the Lean declarations are available for design review while the dependencies are prepared.
+The Lean CI check selects `//experiments/handoff:RV64Observations`. It depends on `ToolCoordinates` and FSOA’s `Fsoa.SymbolicRelation`. See the [handoff build instructions](README.md) for the remaining upstream dependencies.
 
 ## What is shared
 
