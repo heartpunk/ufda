@@ -1,0 +1,84 @@
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+
+lean_module(
+    name = "RideauAyxg",
+    package_name = "ufda",
+    src = "RideauAyxg.lean",
+    module_name = "RideauAyxg",
+    deps = ["@ayxg//Ayxg:LTS"],
+)
+
+lean_module(
+    name = "SoteriaBoundary",
+    package_name = "ufda",
+    src = "SoteriaBoundary.lean",
+    module_name = "SoteriaBoundary",
+    deps = [
+        ":RideauAyxg",
+        "@ayxg//Ayxg:LTS",
+    ],
+)
+
+lean_module(
+    name = "S2eConsistency",
+    package_name = "ufda",
+    src = "S2eConsistency.lean",
+    module_name = "S2eConsistency",
+    transitive_imports = True,
+    deps = [
+        "@ayxg//Ayxg:LTS",
+        "@ifrl_mathlib//Mathlib/Data/Set:Image",
+        "@ifrl_mathlib//Mathlib/Order/GaloisConnection:Defs",
+    ],
+)
+
+lean_module(
+    name = "DhyveDirector",
+    package_name = "ufda",
+    src = "DhyveDirector.lean",
+    module_name = "DhyveDirector",
+    deps = ["@ayxg//Ayxg:LTS"],
+)
+
+lean_module(
+    name = "GdbAyxg",
+    package_name = "ufda",
+    src = "GdbAyxg.lean",
+    module_name = "GdbAyxg",
+    transitive_imports = True,
+    deps = [
+        ":DhyveDirector",
+        "@mupu//:LayerOneSketch",
+        "@fsoa//:Fsoa.Compiler",
+        ":RideauAyxg",
+        ":S2eConsistency",
+        ":SoteriaBoundary",
+        "@ifrl_mathlib//Mathlib/Data/Set:Image",
+    ],
+)
+
+lean_module(
+    name = "ToolCoordinates",
+    package_name = "ufda",
+    src = "ToolCoordinates.lean",
+    module_name = "ToolCoordinates",
+    transitive_imports = True,
+    deps = [":GdbAyxg"],
+)
+
+# The RV64 observation contract lives on the next branch in the review stack.
+[
+    lean_module(
+        name = "RV64Observations",
+        package_name = "ufda",
+        src = src,
+        module_name = "RV64Observations",
+        transitive_imports = True,
+        worker = True,
+        deps = [
+            ":ToolCoordinates",
+            "@fsoa//:Fsoa.SymbolicRelation",
+        ],
+    )
+    for src in glob(["RV64Observations.lean"], allow_empty = True)
+]
