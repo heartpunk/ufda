@@ -1,0 +1,18 @@
+genrule(
+    name = "bind",
+    srcs = glob(["*.source.jsonld", "src/core/*.cpp"]) + ["simrv", "selectors.txt", "bind.py"],
+    outs = ["bindings.jsonl", "calls.txt"],
+    cmd = """
+      set -eu
+      tail -11 selectors.txt | sha256sum -c >&2
+      llvm=/nix/store/19bnwrkj363vlbi4l02i6bs33xyvimql-llvm-21.1.8/bin
+      /nix/store/1wbgna3xlprfllr1ysgpy9xiz0rxzglz-python3-3.12.15/bin/python3 bind.py "$$llvm" > $(@D)/bindings.jsonl
+      {
+        sha256sum $(SRCS)
+        "$$llvm"/llvm-objdump -d --start-address=0x17a396 --stop-address=0x17a3be simrv
+        "$$llvm"/llvm-objdump -d --start-address=0x174e1b --stop-address=0x174e20 simrv
+        "$$llvm"/llvm-objdump -d --start-address=0x174c96 --stop-address=0x174cc1 simrv
+        "$$llvm"/llvm-addr2line -e simrv 0x17a396 0x17a3a0 0x17a3a9 0x17a3b1 0x17a3b9 0x174e1b 0x174c96 0x174cb1 0x174cbb
+      } > $(@D)/calls.txt
+    """,
+)

@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:rvvm:47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089:payload-load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Payload Load staging: select a firmware file and check its size; materialization into guest RAM happens in machine Load. Return false is permitted."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/LekKit/RVVM/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089/src/core/rvvm.c",
+      "schema:name": "src/core/rvvm.c",
+      "schema:sha256": "35ba52f1f9d799c3b5f9f14d538885ffc613f4c29f2208e6f7fedbc3c3aa0bbd",
+      "schema:isPartOf": {
+        "id": "https://github.com/LekKit/RVVM/tree/47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089",
+        "schema:version": "47c7c7ac46f7aa0c2c5cb28a76907c6f42a47089"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 21194,
+        "end": 21443
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 21195,
+        "end": 21444
+      }
+    ],
+    "schema:sha256": "e65f3ea83d5c7ad4699c39207621a557ca3da800da33f58c7a08efce38f26fce"
+  }
+}

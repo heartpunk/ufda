@@ -1,0 +1,190 @@
+[
+  {
+    "selector": "load.elf-entry",
+    "base": 4096,
+    "registers": [
+      {
+        "id": "rax",
+        "address": 4096,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "rsp",
+        "address": 4128,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cs",
+        "address": 4304,
+        "guest": 61440,
+        "bytes": [
+          0,
+          240,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "selector": "load.guest-exit",
+    "base": 4096,
+    "registers": [
+      {
+        "id": "rax",
+        "address": 4096,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "rsp",
+        "address": 4128,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cs",
+        "address": 4304,
+        "guest": 61440,
+        "bytes": [
+          0,
+          240,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "selector": "step.guest-entry",
+    "base": 4096,
+    "registers": [
+      {
+        "id": "rax",
+        "address": 4096,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "rsp",
+        "address": 4128,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cs",
+        "address": 4304,
+        "guest": 61440,
+        "bytes": [
+          0,
+          240,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "selector": "step.guest-matching-exit",
+    "base": 4096,
+    "registers": [
+      {
+        "id": "rax",
+        "address": 4096,
+        "guest": 4660,
+        "bytes": [
+          52,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "rsp",
+        "address": 4128,
+        "guest": 0,
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cs",
+        "address": 4304,
+        "guest": 61440,
+        "bytes": [
+          0,
+          240,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

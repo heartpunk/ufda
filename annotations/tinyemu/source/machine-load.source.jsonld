@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Proposed machine Load for riscv64. Creates the memory map and hart, registers devices and calls copy_bios with the supplied buffers. The timing patch adds HTIF reg cells in the device tree. This entry does not establish successful loading."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+      "schema:name": "riscv_machine.c",
+      "schema:sha256": "1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 22372,
+        "end": 27228
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 22372,
+        "end": 27228
+      }
+    ],
+    "schema:sha256": "2151766a256c80f636986c8ab6d09238da1771c8bea28547f6a6cc813e0bb4bd"
+  }
+}

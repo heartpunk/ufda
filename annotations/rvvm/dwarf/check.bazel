@@ -1,0 +1,19 @@
+genrule(
+    name = "bind",
+    srcs = glob(["*.source.jsonld", "src/core/*.c", "src/cpu/*.c"]) + ["rvvm", "receipt.txt", "bind.py", "cc_info.txt"],
+    outs = ["bindings.jsonl", "inputs.txt"],
+    cmd = """
+      set -eu
+      echo "9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964  rvvm" | sha256sum -c >&2
+      tail -8 receipt.txt | sed -e 's/  rvvm.c$$/  src\\/core\\/rvvm.c/' -e 's/  riscv_/  src\\/cpu\\/riscv_/' | sha256sum -c >&2
+      grep -q -- '-DUSE_RV64=1' cc_info.txt
+      if grep -q -- '-DUSE_JIT' cc_info.txt; then exit 1; fi
+      llvm=/nix/store/19bnwrkj363vlbi4l02i6bs33xyvimql-llvm-21.1.8/bin
+      /nix/store/1wbgna3xlprfllr1ysgpy9xiz0rxzglz-python3-3.12.15/bin/python3 bind.py "$$llvm" > $(@D)/bindings.jsonl
+      {
+        sha256sum $(SRCS)
+        cat cc_info.txt
+        "$$llvm"/llvm-objdump -d --disassemble-symbols=riscv_jit_compile,riscv_run_till_event,riscv_jit_flush_cache rvvm
+      } > $(@D)/inputs.txt
+    """,
+)

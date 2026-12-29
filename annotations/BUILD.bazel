@@ -1,0 +1,26 @@
+load(":dwarf.bzl", "dwarf_bindings")
+load(":gdb.bzl", "gdb_probes")
+
+dwarf_bindings("rvvm")
+
+dwarf_bindings("simmerv")
+
+dwarf_bindings("simrv")
+
+dwarf_bindings("spike")
+
+dwarf_bindings("tinyemu")
+
+dwarf_bindings("ttsim")
+
+gdb_probes("rvvm")
+
+gdb_probes("simmerv")
+
+gdb_probes("simrv")
+
+gdb_probes("spike")
+
+gdb_probes("tinyemu")
+
+gdb_probes("ttsim")

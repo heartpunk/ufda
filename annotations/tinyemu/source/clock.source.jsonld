@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:e5276f97d65480d52f8f0d689234533a7556f445deb4a16491a73ffed1f82bb7:clock.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Native clock selection. The machine reads elapsed host monotonic time for its RTC and the added time CSR. Slower execution may change guest-visible results."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:e5276f97d65480d52f8f0d689234533a7556f445deb4a16491a73ffed1f82bb7",
+      "schema:name": "temu.c",
+      "schema:sha256": "e5276f97d65480d52f8f0d689234533a7556f445deb4a16491a73ffed1f82bb7",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 21615,
+        "end": 21639
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 21615,
+        "end": 21639
+      }
+    ],
+    "schema:sha256": "680c5d55df8c9b9a0221e514fd3076d6a047dafdf8a176b1b2de9ddafeb3c3c0"
+  }
+}

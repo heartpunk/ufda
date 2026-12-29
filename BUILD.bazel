@@ -1,0 +1,96 @@
+load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_runner")
+load(":loogle.bzl", "search_root")
+
+# UFDA composes source-owned targets; the component repos define the work.
+filegroup(
+    name = "suite",
+    srcs = [
+        ":semantics",
+        "@ayxg//:ayxg",
+        "@equanimity//:equanimity",
+        "@ixyk//extractor:artifact",
+        "@wruh//extractor:fresh_extract",
+    ],
+)
+
+_SEMANTICS = [
+    "@ayxg//:Ayxg",
+    "@wruh//Wruh:FreshExtraction",
+    "@mupu//:mupu",
+    "@mupu//:BootstrapSketch",
+    "@utem//:UtemReborn",
+    "@utem//:FirstFutamura",
+    "@fsoa//:Fsoa.Compiler",
+]
+
+filegroup(
+    name = "semantics",
+    srcs = _SEMANTICS,
+)
+
+# Explicit opt-in: full GDB extraction is not part of :suite.
+alias(
+    name = "gdb",
+    actual = "@wruh//gdb_deps:gdb",
+)
+
+# Generate the live receipt and compile the Lean consumer.
+alias(
+    name = "mupu",
+    actual = "//experiments/qemu_mupu:generate_mupu",
+    tags = ["manual"],
+)
+
+alias(
+    name = "mupu_check",
+    actual = "//experiments/qemu_mupu:full_check",
+    tags = ["manual"],
+)
+
+alias(
+    name = "capture_mupu",
+    actual = "@equanimity//tools/qemu-gdb-monitor:capture",
+)
+
+test_suite(
+    name = "mupu_monitor_test",
+    tests = ["@equanimity//tools/qemu-gdb-monitor:monitor_test"],
+)
+
+# Explicit opt-in: full QEMU extraction is not part of :suite.
+alias(
+    name = "qemu_model",
+    actual = "@wruh//qemu:bundle",
+    tags = ["manual"],
+)
+
+alias(
+    name = "qemu_live_capture",
+    actual = "//experiments/qemu_live:capture",
+    tags = ["manual"],
+)
+
+# Opt-in extraction of the QEMU runtime's linked ELF objects.
+alias(
+    name = "qemu_deps",
+    actual = "@wruh//qemu_deps:bundle",
+    tags = ["manual"],
+)
+
+search_root(
+    name = "UfdaSearch",
+    modules = _SEMANTICS + [
+        "//experiments/handoff:HandoffSearch",
+        "//experiments/qemu_mupu:QemuMupuProblem",
+        "@ayxg//Ayxg/Storage:CborArtifact",
+        "@ayxg//Ayxg/QfAbv:LetChain",
+        "@wruh//Wruh:AyxgSymex",
+    ],
+)
+
+lean_check_runner(
+    name = "loogle",
+    src = "scripts/Loogle.lean",
+    tags = ["manual"],
+    deps = [":UfdaSearch"],
+)

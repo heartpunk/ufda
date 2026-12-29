@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${1:?action}" "${2:?output}"
+case "$2" in /*) out=$2 ;; *) out="$PWD/$2" ;; esac
+r="${UFDA_WORKSPACE:?set UFDA_WORKSPACE to the suite root}"
+d="${UFDA_ARTIFACTS:?set UFDA_ARTIFACTS to the monitor directory}"
+execroot=$(realpath "$r/ufda/bazel-out/..")
+cd "$execroot"
+prefix=/nix/store/k1ldwi04jfaj1sn0p580lj0yhhdwngwx-lean
+export LEAN_PATH=$(printf '%s:' "$(cat "$d/lean-artifacts-root")"/*)
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+exec /run/current-system/sw/bin/systemd-run --user --scope --quiet --collect -p MemoryHigh=14G -p MemoryMax=18G "$prefix/bin/lean" --root . --setup "$d/GdbProjectionStep15k.run.setup.json" \
+    --load-dynlib="$d/libufda-native-reader.so" --run "$d/GdbProjectionStep15kRun.lean" \
+    "$1" "$d" "${UFDA_NATIVE_CAR:?set UFDA_NATIVE_CAR to the native GDB model}" "$out"

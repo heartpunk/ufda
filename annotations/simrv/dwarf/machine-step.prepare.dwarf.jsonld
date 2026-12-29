@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "body": {
+    "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.prepare.source",
+    "purpose": "linking"
+  },
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.prepare.source:dwarf:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+  "motivation": "linking",
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/Machine.cpp",
+        "schema:name": "src/core/Machine.cpp",
+        "schema:sha256": "f0a8a1a82979a07b1c6d6da61f3cfe57bfd4b570eb9c52be5639c539a14edf2e",
+        "schema:isPartOf": {
+          "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+          "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 30714,
+          "end": 30837
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 30714,
+          "end": 30837
+        }
+      ],
+      "schema:sha256": "a243fb17b1172bc58b9aea15403218e8c0b528f15b6c622a11ab16695d299280"
+    },
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1343196",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1343196"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    },
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1343261",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1343261"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    }
+  ],
+  "type": "Annotation"
+}

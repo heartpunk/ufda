@@ -1,0 +1,33 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:load.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:spike:7d673bdd2582a39e39d128167c80d0e068124f5d:load.source:dwarf:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749686",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15749686"
+      }
+    },
+    {
+      "id": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15750024",
+      "type": "SpecificResource",
+      "source": "urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=15750024"
+      }
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"9fc4d040f7e605c122ccbe9a44075ffd85769a42dc6bf4095ef7638d7da9a5ce\",\"role\":\"load\",\"probes\":[{\"target\":\"urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15749686\",\"phase\":\"entry\",\"hart\":\"((typeof(machine_layout))$entry_rdi)->procs._M_impl._M_start[0]\"},{\"target\":\"urn:sha256:4a25332726acaf4aac94306c0a7eabd62a1ce9e67b60e2b7a0483ecac46cef90:segment:3:offset:15750024\",\"phase\":\"machine-return\",\"hart\":\"((typeof(machine_layout))$entry_rdi)->procs._M_impl._M_start[0]\"}],\"launch\":\"c6a899594b33d552f962a82da4af814de50cf37bab1b0cb2ae5b3a50ea8283f8\"}",
+    "id": "urn:sha256:f9fba81f75573658f4bf736cc8f6bc36250a73ef04eca296c9acc5d80ccec9c4"
+  }
+}

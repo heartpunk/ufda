@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a:hart-load.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Hart initialization within machine Load. Establishes the memory map link, PC 0x1000 and machine privilege before firmware copying. Select the MAX_XLEN 64 instantiation for riscv64."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+      "schema:name": "riscv_cpu.c",
+      "schema:sha256": "6e5b83eb8d7834a152adbbcb2eab2a8182c41f1463ae5e5aecac30321c8c7b9a",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 35874,
+        "end": 36687
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 35874,
+        "end": 36687
+      }
+    ],
+    "schema:sha256": "888ad6b09bf42ca66857f7f76f69e4ef48ae43422236fc606a79568b4ccbf440"
+  }
+}

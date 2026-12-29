@@ -1,0 +1,33 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:ttsim:b2bae786d7ee76eca5a6a01dc6cdd01de54709a5:step.source:dwarf:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:ttsim:b2bae786d7ee76eca5a6a01dc6cdd01de54709a5:step.source:dwarf:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252",
+    {
+      "id": "urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252:segment:3:offset:82050",
+      "type": "SpecificResource",
+      "source": "urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=82050"
+      }
+    },
+    {
+      "id": "urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252:segment:3:offset:83165",
+      "type": "SpecificResource",
+      "source": "urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=83165"
+      }
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"72d43fe95758a6f606260d068b288df45cae1c67c48bf5c07e0f21ad7fcf94f9\",\"role\":\"step\",\"probes\":[{\"target\":\"urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252:segment:3:offset:82050\",\"phase\":\"entry\",\"hart\":\"&((RvSystem*)$entry_rdi)->harts[0]\"},{\"target\":\"urn:sha256:490f6885ac226504a7386812f54c71e5ee3b40e996ed2067e20d9b1ae7ce7252:segment:3:offset:83165\",\"phase\":\"machine-return\",\"hart\":\"&((RvSystem*)$entry_rdi)->harts[0]\"}],\"launch\":\"3d0237e424aefbc28046abcbf6b1143bcd877de39c1bdd22f4fca51baf47a558\"}",
+    "id": "urn:sha256:2ae58544e4fdc70b1034043f9e448fcde47dfd62d95c1993f82d97fc79ee9305"
+  }
+}

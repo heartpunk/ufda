@@ -1,0 +1,103 @@
+load("@rules_python//python:defs.bzl", "py_test")
+load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
+
+[
+    lean_check_test(
+        name = module + "_test",
+        check_args = ["experiments/" + module + ".lean"],
+        data = [module + ".lean"],
+        deps = ["@utem//Reference:NativeCar", "@utem//Reference:Projector"],
+    )
+    for module in ["GdbDirectProjection", "GdbProjection"]
+]
+
+genrule(
+    name = "direct_projection_runner",
+    srcs = ["run-direct-projection"],
+    outs = ["gdb-direct-projection"],
+    cmd = "cp $(location run-direct-projection) $@ && chmod +x $@",
+    executable = True,
+)
+
+[
+    genrule(
+        name = "direct_" + action.replace("-", "_"),
+        srcs = ["GdbDirectProjection.lean"],
+        tools = [":direct_projection_runner"],
+        outs = ["direct/" + action + ".car"],
+        cmd = "$(location :direct_projection_runner) " + action + " $@",
+        local = True,
+        tags = ["no-cache"],
+    )
+    for action in ["load-breakpoints", "load-reads", "step-breakpoints", "step-reads"]
+]
+
+_SAIL = "@sail_observation_inputs//:"
+
+genrule(
+    name = "sail_sites",
+    srcs = [_SAIL + "roles.json", "sail/sites.py"] + [_SAIL + x for x in ["sim", "sail_riscv_sim.cpp", "riscv_sim.cpp"]],
+    outs = ["sail/sites.json"],
+    cmd = "/nix/store/1wbgna3xlprfllr1ysgpy9xiz0rxzglz-python3-3.12.15/bin/python3 $(location sail/sites.py) $(location @sail_observation_inputs//:roles.json) $(location @sail_observation_inputs//:sim) $@",
+    local = True,
+)
+
+genrule(
+    name = "sail_capture",
+    srcs = [":sail_sites", "sail/capture", "sail/monitor.gdb"] + [
+        _SAIL + x
+        for x in ["sim", "layout.o", "modeled.elf", "gdb_python", "config", "firmware"]
+    ],
+    outs = ["sail/capture.json"] + [
+        "sail/" + role + "-final/" + f
+        for role in ["load", "step"]
+        for f in ["projection-inputs.json", "gdb-scoped-arguments.json"]
+    ],
+    cmd = "bash $(location sail/capture) $(location @sail_observation_inputs//:sim) $(location :sail_sites) $(location sail/monitor.gdb) $(RULEDIR)/sail",
+    local = True,
+    tags = ["no-cache"],
+)
+
+[
+    genrule(
+        name = "sail_direct_" + role + "_" + kind,
+        srcs = [
+            ":sail_capture",
+            "GdbDirectProjection.lean",
+            _SAIL + "gdb.car",
+            _SAIL + "modeled.elf",
+            "@ayxg//native/car:lean_runtime",
+            "@utem//Reference:NativeCar",
+            "@utem//:FirstFutamura",
+        ],
+        tools = [":direct_projection_runner"],
+        outs = ["sail/direct/" + role + "-" + kind + ".car"],
+        cmd = "echo '6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593  $(location @sail_observation_inputs//:modeled.elf)' | sha256sum -c - && " +
+              "$(location :direct_projection_runner) " + role + "-" + kind +
+              " $@ $(location GdbDirectProjection.lean) $(RULEDIR)/sail/" + role +
+              "-final/projection-inputs.json $(location @sail_observation_inputs//:gdb.car)",
+        local = True,
+        tags = ["no-cache"],
+    )
+    for role in ["load", "step"]
+    for kind in ["breakpoints", "reads"]
+]
+
+filegroup(
+    name = "sail_projection",
+    srcs = [":sail_sites", ":sail_capture"] + [
+        ":sail_direct_" + role + "_" + kind
+        for role in ["load", "step"]
+        for kind in ["breakpoints", "reads"]
+    ],
+)
+
+py_test(
+    name = "sail_projection_test",
+    srcs = ["sail/check.py"],
+    main = "sail/check.py",
+    args = ["$(rootpath :sail/capture.json)", "$(rootpath @sail_observation_inputs//:gdb.car)"],
+    data = [":sail_projection", ":sail/capture.json", _SAIL + "gdb.car"],
+    deps = ["@ayxg//:cbor_codec"],
+    tags = ["local"],
+)

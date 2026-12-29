@@ -1,0 +1,64 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-load.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-load.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "urn:sha256:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+        "schema:name": "riscv_machine.c",
+        "schema:sha256": "1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+        "schema:isPartOf": {
+          "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+          "schema:isBasedOn": [
+            {
+              "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+              "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+            },
+            {
+              "schema:name": "postPatch.sh",
+              "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+            }
+          ]
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 22372,
+          "end": 27228
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 22372,
+          "end": 27228
+        }
+      ],
+      "schema:sha256": "2151766a256c80f636986c8ab6d09238da1771c8bea28547f6a6cc813e0bb4bd"
+    },
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:49312",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=49312"
+      }
+    },
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:50710",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=50710"
+      }
+    }
+  ]
+}

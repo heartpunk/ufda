@@ -1,0 +1,33 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.finalize.source:dwarf:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.finalize.source:dwarf:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1384722",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1384722"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    },
+    {
+      "id": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1384787",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1384787"
+      },
+      "source": "urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+      "type": "SpecificResource"
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"420c64ef4f8c11e80bd40e4d80c7e2b37639adaf7401524d4593f2f0a7e0f0fa\",\"role\":\"machine-step.finalize\",\"probes\":[{\"target\":\"urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1384722\",\"phase\":\"entry\",\"hart\":\"&(*('simrv::core::Machine::Runtime'**)&((typeof(machine_layout))$entry_rdi)->runtime_)->primary_cpu\"},{\"target\":\"urn:sha256:0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62:segment:3:offset:1384787\",\"phase\":\"machine-return\",\"hart\":\"&(*('simrv::core::Machine::Runtime'**)&((typeof(machine_layout))$entry_rdi)->runtime_)->primary_cpu\"}],\"launch\":\"2ea4cd18e5e54a1a1a9f6889ae389371e277d65f5990062a03aed57950c4f0f6\"}",
+    "id": "urn:sha256:8e84059e8145dc0094c754d129a734d7e247319f2f156c51755f23f3807e2f93"
+  }
+}

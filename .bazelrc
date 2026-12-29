@@ -1,0 +1,1 @@
+common --override_repository=wruh++catalog_repository+wruh_qemu_catalog=../equanimity/qemu-catalog

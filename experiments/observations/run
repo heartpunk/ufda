@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run from UFDA with Lean, its compiled UFDA imports and Python in scope.
+set -euo pipefail
+[[ $# == 0 || $# == 1 || $# == 3 ]] || { echo "usage: run [STORE [CAPTURE HEADER]]" >&2; exit 2; }
+here="$PWD/experiments/observations"
+root="$(dirname "$PWD")"
+export PYTHONPATH="$root/ayxg/python:$root/oqqo/python:$root/myvu/python:$PWD/annotations"
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/RV64Observations.* "$tmp"/schema.json; rmdir "$tmp"' EXIT
+cp "$here/RV64Observations.lean" "$tmp/RV64Observations.lean"
+(cd "$tmp" && lean -o RV64Observations.olean RV64Observations.lean)
+LEAN_PATH="$tmp:$LEAN_PATH" lean --run "$here/Scalar.lean" > "$tmp/schema.json"
+python3 -B "$here/check.py" "$tmp/schema.json"
+if [[ $# == 3 ]]; then
+    python3 -B "$here/sail.py" "$tmp/schema.json" "$2" "$3"
+fi
+if [[ $# -gt 0 ]]; then
+    python3 -B "$here/live.py" "$tmp/schema.json" "$1"
+fi

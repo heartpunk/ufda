@@ -1,0 +1,55 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:hart-step.source:dwarf:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+  "type": "Annotation",
+  "motivation": "linking",
+  "body": {
+    "id": "urn:ufda:simmerv:7535ff31d46ad26b8ed50b3f8f70588949a868ba:hart-step.source",
+    "purpose": "linking"
+  },
+  "target": [
+    {
+      "type": "SpecificResource",
+      "source": {
+        "id": "https://raw.githubusercontent.com/tommythorn/simmerv/7535ff31d46ad26b8ed50b3f8f70588949a868ba/src/cpu.rs",
+        "schema:name": "src/cpu.rs",
+        "schema:sha256": "214e7bbd4e64f985521239033f054c4a2ab299af846ada61fc7c64503492be77",
+        "schema:isPartOf": {
+          "id": "https://github.com/tommythorn/simmerv/tree/7535ff31d46ad26b8ed50b3f8f70588949a868ba",
+          "schema:version": "7535ff31d46ad26b8ed50b3f8f70588949a868ba"
+        }
+      },
+      "selector": [
+        {
+          "type": "TextPositionSelector",
+          "start": 36462,
+          "end": 50354
+        },
+        {
+          "type": "DataPositionSelector",
+          "start": 36470,
+          "end": 50514
+        }
+      ],
+      "schema:sha256": "1622e995c81ec5c2dc4777b3a3336775b498ec3a478ef5adb51b89e272ebd211"
+    },
+    {
+      "id": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294:segment:3:offset:1856896",
+      "type": "SpecificResource",
+      "source": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1856896"
+      }
+    },
+    {
+      "id": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294:segment:3:offset:1896938",
+      "type": "SpecificResource",
+      "source": "urn:sha256:29c8deb9b15d7e90e139caed0c43c50b73cf66fb94e61d0995229ef2e627e294",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=1896938"
+      }
+    }
+  ]
+}

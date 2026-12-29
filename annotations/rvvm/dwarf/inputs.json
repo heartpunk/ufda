@@ -1,0 +1,6 @@
+{
+  "image": "9e841005e9de7fa2dd4ca7f3a0ce94e2fed5eba32c935fc529178788fd6f3964",
+  "src/core/rvvm.c": "35ba52f1f9d799c3b5f9f14d538885ffc613f4c29f2208e6f7fedbc3c3aa0bbd",
+  "src/cpu/riscv_cpu.c": "77bbf39a0308e7a754c326c146c128abd2c633f25f39fa380312c421a354a8a9",
+  "src/cpu/riscv_hart.c": "54c76d043f06f918030bd644de97f006a1ed3159b460a99721f91ae7ebdbd972"
+}

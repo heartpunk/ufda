@@ -1,0 +1,96 @@
+{
+  "inputs": {
+    "image": "0cbbb8d8b5c3cff0eb138091d8ab0c243d1a7fa1414df3bcca41eb208bbaaf62",
+    "wrapped/fw.elf": "8d431be5a3a3b4da205367c01da6193b41a191f7c1d32c665d5e716469f424a5",
+    "simboard": "e879bb2f9cb7bfc7e412ffb3dcda8cdc54e63c86d6f94f6edaef796b03908f66",
+    "layout.o": "f1fe03d1d75282336cd049d0f30a2b05cb411d96e71cac65358846076b6d8b9f",
+    "build/generated/simrv/core/BuildInfo.hpp": "20d3c00bdf2fdb712c9b9579f612c67b3a5085fd31df8f30e8cceacd5b75c79e"
+  },
+  "args": [
+    "--cli",
+    "--os",
+    "--ia",
+    "--net",
+    "none",
+    "--dram-size",
+    "268435456",
+    "-m",
+    "wrapped/fw.elf",
+    "-f",
+    "simboard"
+  ],
+  "gdb": "/nix/store/0fd5z7d670rha689974havry8vwn7hp5-gdb-17.2/bin/gdb",
+  "gdbSha256": "6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593",
+  "fixtureSha256": "6e46dcf9f4f784bcc206dc99c251e60f4f9afedd68407b9bfacb27f9686fec06",
+  "context": "ufda@14e3a28b7554050167029ef9ccf0b86844bf0609:Ufda.RV64.scalar",
+  "bindings": {
+    "machine-step.prepare": "12f73dda-f660-4469-b259-fce173d67657",
+    "machine-fast-batch": "2ef8e6b0-6403-4619-81c1-49d7b94c86a2",
+    "machine-step.execute": "60eb959c-c6a4-4d52-93b4-3a067d47c281",
+    "hart-step": "615dd3bf-2f2a-41ea-b6dc-3383163defae",
+    "hart-fast-batch": "bdb720aa-30dc-48d1-8c37-1ba713c90f15",
+    "machine-step.finalize": "bfc09365-19d4-4f50-991c-c3bb0d126d0b",
+    "load": "e300ea82-7372-406f-a989-964747016b2d"
+  },
+  "limits": {},
+  "interpretation": "Raw scalar values retain GDB type and bit width. x0 is a separate storage check. XLEN is in bits. No CSR masks or side-effecting reads. A host stop makes no claim of guest retirement.",
+  "supplement": "Provisional C++ type information from layout.sh with source at the DWARF predecessor revision and these generated headers.",
+  "until": [
+    [
+      "machine-fast-batch",
+      "machine-return",
+      2
+    ]
+  ],
+  "expressions": {
+    "pc": "$hart->state_.pc.val",
+    "x1": "$hart->state_.regs.reg_._M_elems[1]",
+    "x2": "$hart->state_.regs.reg_._M_elems[2]",
+    "x3": "$hart->state_.regs.reg_._M_elems[3]",
+    "x4": "$hart->state_.regs.reg_._M_elems[4]",
+    "x5": "$hart->state_.regs.reg_._M_elems[5]",
+    "x6": "$hart->state_.regs.reg_._M_elems[6]",
+    "x7": "$hart->state_.regs.reg_._M_elems[7]",
+    "x8": "$hart->state_.regs.reg_._M_elems[8]",
+    "x9": "$hart->state_.regs.reg_._M_elems[9]",
+    "x10": "$hart->state_.regs.reg_._M_elems[10]",
+    "x11": "$hart->state_.regs.reg_._M_elems[11]",
+    "x12": "$hart->state_.regs.reg_._M_elems[12]",
+    "x13": "$hart->state_.regs.reg_._M_elems[13]",
+    "x14": "$hart->state_.regs.reg_._M_elems[14]",
+    "x15": "$hart->state_.regs.reg_._M_elems[15]",
+    "x16": "$hart->state_.regs.reg_._M_elems[16]",
+    "x17": "$hart->state_.regs.reg_._M_elems[17]",
+    "x18": "$hart->state_.regs.reg_._M_elems[18]",
+    "x19": "$hart->state_.regs.reg_._M_elems[19]",
+    "x20": "$hart->state_.regs.reg_._M_elems[20]",
+    "x21": "$hart->state_.regs.reg_._M_elems[21]",
+    "x22": "$hart->state_.regs.reg_._M_elems[22]",
+    "x23": "$hart->state_.regs.reg_._M_elems[23]",
+    "x24": "$hart->state_.regs.reg_._M_elems[24]",
+    "x25": "$hart->state_.regs.reg_._M_elems[25]",
+    "x26": "$hart->state_.regs.reg_._M_elems[26]",
+    "x27": "$hart->state_.regs.reg_._M_elems[27]",
+    "x28": "$hart->state_.regs.reg_._M_elems[28]",
+    "x29": "$hart->state_.regs.reg_._M_elems[29]",
+    "x30": "$hart->state_.regs.reg_._M_elems[30]",
+    "x31": "$hart->state_.regs.reg_._M_elems[31]",
+    "xlenBits": "(($hart->state_.misa >> 62 & 3) == 1 ? 32 : (int)$hart->state_.priv == 3 ? 64 : (((int)$hart->state_.priv == 1 ? ($hart->state_.virt ? $hart->state_.hstatus >> 32 : $hart->state_.mstatus >> 34) : ($hart->state_.virt ? $hart->state_.vsstatus : $hart->state_.mstatus) >> 32) & 3) == 1 ? 32 : 64)",
+    "priv": "$hart->state_.priv",
+    "mepc": "$hart->state_.mepc",
+    "mcause": "$hart->state_.mcause",
+    "mtvec": "$hart->state_.mtvec",
+    "mstatus": "$hart->state_.mstatus",
+    "x0": "$hart->state_.regs.reg_._M_elems[0]"
+  },
+  "privilegeEncoding": {
+    "0": 0,
+    "1": 1,
+    "3": 3
+  },
+  "requiredEntries": [
+    "hart-fast-batch",
+    "load",
+    "machine-fast-batch"
+  ]
+}

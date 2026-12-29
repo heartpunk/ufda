@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:machine-step.execute.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Detailed OS machine-step execution. Use the selected OS runner and one-hart detailed execution policy. This is not Machine::step(), which merely requests a step. Native return does not imply one guest retirement."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/Machine.cpp",
+      "schema:name": "src/core/Machine.cpp",
+      "schema:sha256": "f0a8a1a82979a07b1c6d6da61f3cfe57bfd4b570eb9c52be5639c539a14edf2e",
+      "schema:isPartOf": {
+        "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+        "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 33450,
+        "end": 34061
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 33450,
+        "end": 34061
+      }
+    ],
+    "schema:sha256": "9922d3ba21c4ee55632d5318e66df3385d404481842b94af68b4afd8018b35af"
+  }
+}

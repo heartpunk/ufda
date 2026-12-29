@@ -1,0 +1,36 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:simrv:156f36215d4122e317dcd7d9fde424bbfe69990e:hart-fast-batch.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Primary hart batch called by the OS runner when fast policy permits. Applies pending interrupt lines and selects an OS kernel. The requested quantum does not establish how many instructions retire."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "https://raw.githubusercontent.com/archlab-sciencetokyo/SimRV/156f36215d4122e317dcd7d9fde424bbfe69990e/src/core/CpuFastOs.cpp",
+      "schema:name": "src/core/CpuFastOs.cpp",
+      "schema:sha256": "80ccf30665be7bdccd2bd1f9eefeca045b2244e11965225fe571963fd8ffd031",
+      "schema:isPartOf": {
+        "id": "https://github.com/archlab-sciencetokyo/SimRV/tree/156f36215d4122e317dcd7d9fde424bbfe69990e",
+        "schema:version": "156f36215d4122e317dcd7d9fde424bbfe69990e"
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 51219,
+        "end": 53627
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 51219,
+        "end": 53627
+      }
+    ],
+    "schema:sha256": "e7aea0d57f6e3beda94ee5ff4fae3427755048d470c0ee00f1b231fe5fe6ad84"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-step.source",
+  "type": "Annotation",
+  "motivation": "classifying",
+  "body": {
+    "type": "TextualBody",
+    "purpose": "classifying",
+    "value": "Proposed machine Step forwards the execution budget to riscv_cpu_interp. Timer polling in riscv_machine_get_sleep_duration is outside this call."
+  },
+  "target": {
+    "type": "SpecificResource",
+    "source": {
+      "id": "urn:sha256:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+      "schema:name": "riscv_machine.c",
+      "schema:sha256": "1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430",
+      "schema:isPartOf": {
+        "schema:version": "tinyemu-2019-12-21 + postPatch.sh@urn:sha256:cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22",
+        "schema:isBasedOn": [
+          {
+            "id": "https://bellard.org/tinyemu/tinyemu-2019-12-21.tar.gz",
+            "schema:sha256": "be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555"
+          },
+          {
+            "schema:name": "postPatch.sh",
+            "schema:sha256": "cb306d85fbdd9659fcfaac0240308dc499caf2ba4cf50a105bbc780afc684a22"
+          }
+        ]
+      }
+    },
+    "selector": [
+      {
+        "type": "TextPositionSelector",
+        "start": 28141,
+        "end": 28308
+      },
+      {
+        "type": "DataPositionSelector",
+        "start": 28141,
+        "end": 28308
+      }
+    ],
+    "schema:sha256": "51a1e26e36d413fa3e140c265e9c406a0ed98c716cde84eca1ba36d36cd592ae"
+  }
+}

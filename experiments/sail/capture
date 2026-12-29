@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export SAIL_INPUTS="$(dirname "$1")" SAIL_SITES="$2" SAIL_SCRIPT="$3" SAIL_OUT="$4"
+cd "$SAIL_INPUTS"
+sha256sum -c - <<'PIN'
+c347492d97745e093f7bd519d527c82868fc31556d0e001dbf4059ccddd78d8f  config
+e5bd33f792d4d5c925491c2762b8db87b83c2e12a007eee515f62b769097cf22  firmware
+f3689b862aa49c4d6c726031053791d06371b46202f65532b5d41a001284a36d  layout.o
+6b4befd31d84159c3f0fa50c3d1af147a2eb9154513d3202ba1f5dd920978593  modeled.elf
+PIN
+cd - >/dev/null
+# The extracted image is stored as data. Execute an identical private copy.
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/gdb"; rmdir "$tmp"' EXIT
+install -m 700 "$SAIL_INPUTS/modeled.elf" "$tmp/gdb"
+export SAIL_GDB_DATA="$(realpath "$SAIL_INPUTS/gdb-data")"
+"$tmp/gdb" --data-directory="$SAIL_GDB_DATA" -nx -nh -batch -iex 'maint set worker-threads 1' \
+    -iex 'set auto-load off' -x "$SAIL_SCRIPT" --args "$(realpath "$SAIL_INPUTS/sim")" \
+    --config "$(realpath "$SAIL_INPUTS/config")" --trace-instr --inst-limit 3 "$(realpath "$SAIL_INPUTS/firmware")"

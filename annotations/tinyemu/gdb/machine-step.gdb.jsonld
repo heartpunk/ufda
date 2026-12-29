@@ -1,0 +1,33 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-step.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:gdb",
+  "type": "Annotation",
+  "motivation": "linking",
+  "target": [
+    "urn:ufda:tinyemu:1e7dc95c15c8b9a005d2c3eeeb490732ecd29407759e142f0a2a71857a22a430:machine-step.source:dwarf:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:43616",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=43616"
+      }
+    },
+    {
+      "id": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:43623",
+      "type": "SpecificResource",
+      "source": "urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec",
+      "selector": {
+        "type": "FragmentSelector",
+        "value": "pt-load=3;offset=43623"
+      }
+    }
+  ],
+  "body": {
+    "type": "TextualBody",
+    "format": "application/json",
+    "value": "{\"previous\":\"d812773d7f86c0c2e9a9a08c46d152257a5a84cab9a6850de7d8032d29236809\",\"role\":\"machine-step\",\"probes\":[{\"target\":\"urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:43616\",\"phase\":\"entry\",\"hart\":\"(RISCVCPUState*)((RISCVMachine*)$entry_rdi)->cpu_state\"},{\"target\":\"urn:sha256:97c8d4b0f5917f9c132101f8c0aa6385b5bac1fc4707dc3d545eb351b477dbec:segment:3:offset:43623\",\"phase\":\"indirect-tail-jump\",\"hart\":\"(RISCVCPUState*)((RISCVMachine*)$entry_rdi)->cpu_state\"}],\"launch\":\"1ba657eb635968714bcb13cfd28ddda34440360b742686325405bbb927127083\"}",
+    "id": "urn:sha256:4ca0e34c125796163f358b1494c1038fc0003aeeb7719c36cbb8874f89b7f2ab"
+  }
+}
