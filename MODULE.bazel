@@ -2,3 +2,39 @@ module(name = "ufda", version = "0.1.0")
 
 # The CI shell supplies the same pinned IFRL tree as the Nix toolchain.
 bazel_dep(name = "ifrl", version = "0.1.0")
+
+bazel_dep(name = "ayxg", version = "0.1.0")
+bazel_dep(name = "fsoa", version = "0.1.0")
+bazel_dep(name = "mupu", version = "0.1.0")
+
+# Fsoa.TransitionMapping needs Ayxg.WeakBisimulation (AYXG #72).
+git_override(
+    module_name = "ayxg",
+    commit = "342186dcdb3d370095724e5cee86afe5dbab979b",
+    remote = "https://github.com/heartpunk/ayxg.git",
+)
+git_override(
+    module_name = "fsoa",
+    commit = "0d2d3982bb2c07f4bcabc6c4635c8da91c7f6061",
+    remote = "https://github.com/heartpunk/fsoa.git",
+)
+git_override(
+    module_name = "mupu",
+    commit = "a59d4adce660d55e73bf30b528f37bdac47c7d82",
+    remote = "https://github.com/heartpunk/mupu.git",
+)
+
+# LayerOneSketch uses UTEM and WRUH. Their Bazel graphs are in #37 and #141.
+git_override(
+    module_name = "utem",
+    commit = "406ecca4b01c2ec95ba3df93e6c92f7ea3631878",
+    remote = "https://github.com/heartpunk/utem.git",
+)
+git_override(
+    module_name = "wruh",
+    commit = "de577157c6e076336c4deb0657b9eadf2f426776",
+    remote = "https://github.com/heartpunk/wruh.git",
+)
+
+mathlib = use_extension("@ifrl//bazel/lean:repositories.bzl", "mathlib_module")
+use_repo(mathlib, "ifrl_mathlib")

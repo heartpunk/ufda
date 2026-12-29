@@ -9,6 +9,6 @@ let
     }) ];
   };
 in pkgs.mkShell {
-  packages = [ pkgs.git pkgs.python3 pkgs.lean pkgs.bazel_9 ];
+  packages = [ pkgs.git pkgs.python312 pkgs.lean pkgs.bazel_9 ];
   IFRL_ROOT = ifrl.outPath;
 }
