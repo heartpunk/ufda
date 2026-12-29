@@ -70,7 +70,7 @@ Nix fetches UTEM from `github:heartpunk/utem/main` at the revision in
 
 For local Bazel builds, [`MODULE.bazel`](MODULE.bazel) uses eight sibling
 checkouts through `local_path_override`. Their contents determine what Bazel
-builds. You need access to the private FSOA repository for the full suite.
+builds. Include [FSOA](https://github.com/heartpunk/fsoa) and [MUPU](https://github.com/heartpunk/mupu) for the full suite.
 See [the local setup instructions](LOCAL-METAGRAPH.md) for the checkout
 names and [the experiments guide](experiments/README.md) for additional inputs.
 
