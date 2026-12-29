@@ -20,8 +20,8 @@ if u want the reading list, there’s a [bibliography](docs/bibliography.md) w/a
 
 ## boring ai slop. factually useful context but. like. up to u if u want that?
 
-The UFDA suite brings together IXYK, WRUH, AYXG, and UTEM with pinned
-sources and development commands.
+The UFDA flake pins IXYK, WRUH, AYXG, and UTEM and provides development
+commands. The [glossary](docs/glossary.html) describes how the suite fits together.
 
 Run `nix develop` to enter the suite environment. The wrappers stage immutable
 source snapshots and separate writable build directories under
@@ -65,8 +65,14 @@ The separate `extract_model` command runs IXYK's Bazel target of that name.
 
 ## Repository access
 
-UFDA and UTEM are currently private. UTEM is fetched over SSH
-at its pinned commit; using the suite requires GitHub access to UTEM.
+Nix fetches UTEM from `github:heartpunk/utem/main` at the revision in
+[`flake.lock`](flake.lock). The four revisions in `lib.pins` apply to the flake.
+
+For local Bazel builds, [`MODULE.bazel`](MODULE.bazel) uses eight sibling
+checkouts through `local_path_override`. Their contents determine what Bazel
+builds. You need access to the private FSOA repository for the full suite.
+See [the local setup instructions](LOCAL-METAGRAPH.md) for the checkout
+names and [the experiments guide](experiments/README.md) for additional inputs.
 
 ## Checks
 

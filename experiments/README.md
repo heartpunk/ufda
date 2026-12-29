@@ -2,9 +2,23 @@
 
 [RV64 source and DWARF annotation histories and build receipts](RV64-annotations.md)
 
-Bind the rendered Load and Step conditions and reads into typed AYXG entry states. GDB's native parser and evaluator run in their shared WRUH DAG-CBOR graph; typed call/return handoffs expose breakpoint Booleans and read byte slices.
+The direct projection binds rendered Load and Step conditions and reads
+into typed AYXG entry states. Each CAR bundle links to the shared WRUH
+graph for GDB and stores the entry, call/return handoffs and result
+expressions for each input. A condition yields a Boolean and a read
+describes a byte slice.
 
-The four local targets are `//experiments:direct_load_breakpoints`, `//experiments:direct_load_reads`, `//experiments:direct_step_breakpoints`, and `//experiments:direct_step_reads`. They share `run-direct-projection`, which uses the research workspace's pinned Lean artifacts, native CAR codec, validated monitor receipts and complete GDB graph. The graph CID stays in the CAR manifest; each linked model contains its typed entry, handoff, and result expressions. The launcher verifies the native entry sites, checks the typed call/return wiring, and decodes the generated AYXG expressions before writing each bundle.
+The four local targets are `//experiments:direct_load_breakpoints`,
+`//experiments:direct_load_reads`, `//experiments:direct_step_breakpoints`
+and `//experiments:direct_step_reads`. They share `run-direct-projection`,
+which uses prepared Lean artifacts, the native CAR codec, monitor inputs
+and the GDB graph from the research workspace.
+
+[`GdbDirectProjection.lean`](GdbDirectProjection.lean) checks that the
+graph contains edges at the required entry addresses. It tests the ABI
+handoffs with synthetic register and memory values and decodes the
+generated AYXG expressions before writing the bundle. These checks do
+not execute GDB’s parser or evaluator in the graph.
 
 Each residual accepts initialized GDB state: register/stack ABI state with scratch space, lexical block and frame, and the live target and convenience values used by the condition or read.
 

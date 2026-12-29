@@ -127,10 +127,11 @@
             (mkCli { name = "bazelw"; component = "wruh";
               mode = "bazel"; target = "scripts/bazelw"; })
           ];
-        in pkgs.mkShell {
+        in pkgs.mkShell ({
           packages = [ pkgs.bash pkgs.nix pkgs.git pkgs.jdk21_headless (if pkgs.stdenv.isLinux then inputs.ayxg.inputs.nixpkgs.legacyPackages.${system}.bazel_9 else pkgs.bazelisk) ] ++ componentClis;
+        } // pkgs.lib.optionalAttrs (inputs.ayxg ? packages.${system}.car-python) {
           AYXG_CAR_PYTHON = inputs.ayxg.packages.${system}.car-python;
-        };
+        });
     in {
       lib = { inherit sources pins; };
       devShells = inputs.ixyk.inputs.nixpkgs.lib.genAttrs systems (system:
