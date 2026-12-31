@@ -3,15 +3,20 @@ load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
 
 lean_module(
     name = "Smoke",
+    package_name = "ufda",
     src = "Smoke.lean",
     module_name = "Smoke",
-    package_name = "ufda",
+    worker = True,
 )
 
 lean_check_test(
     name = "smoke_test",
     size = "small",
-    check_args = ["-DwarningAsError=true", "tests/lean/SmokeTest.lean"],
+    artifacts = [],
+    check_args = [
+        "-DwarningAsError=true",
+        "tests/lean/SmokeTest.lean",
+    ],
     data = ["SmokeTest.lean"],
     deps = [":Smoke"],
 )
