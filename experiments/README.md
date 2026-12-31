@@ -1,5 +1,7 @@
 # Direct GDB expression projection
 
+[Observation evidence and limits](observations/Handoff.md)
+
 [RV64 source and DWARF annotation histories and build receipts](RV64-annotations.md)
 
 The direct projection binds rendered Load and Step conditions and reads
