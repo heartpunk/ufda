@@ -61,12 +61,11 @@ jobs:
           skipPush: true
       - name: Configure the fleet cache
         if: vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@fbb2e9809840d6d1631d96e37d6007da584e052c
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@eb948d67b35d577644a575a9f7b8b9672cb6d905
         with:
           client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
           audience: ${{ vars.ATTIC_TS_AUDIENCE }}
-          cache-url: ${{ vars.ATTIC_FLEET_URL }}
-          fleet-public-key: ${{ vars.ATTIC_FLEET_PUBLIC_KEY }}
+          cache-url: ${{ vars.ATTIC_URL }}
           public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - name: Build the UFDA and component development shells
         run: |
@@ -78,8 +77,8 @@ jobs:
           done
       - name: Publish the tested shell closures
         if: vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@fbb2e9809840d6d1631d96e37d6007da584e052c
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@eb948d67b35d577644a575a9f7b8b9672cb6d905
         with:
           roots-directory: ${{ runner.temp }}/fleet-roots
-          cache-url: ${{ vars.ATTIC_FLEET_URL }}
-          attic-token: ${{ secrets.ATTIC_FLEET_PUSH_TOKEN }}
+          cache-url: ${{ vars.ATTIC_URL }}
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
